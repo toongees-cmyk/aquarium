@@ -60,6 +60,7 @@ label{color:var(--mut);font-size:12px}
    <div class="gr"><label>Detail</label><select id="sRes"><option value="1">1 cm (coarse)</option><option value="0.5" selected>0.5 cm (standard)</option><option value="0.25">0.25 cm</option><option value="0.1">0.1 cm (nano tanks)</option></select></div></div>
   <div class="g"><div class="gt">Room</div><div class="gr"><label>Room temperature</label><input id="sRoom" type="number" min="5" max="35" value="22"><label>°C</label></div></div>
   <div class="g"><div class="gt">Water</div><div class="gr"><label>Your tap water</label><select id="sTapT" data-tap="t"></select></div><div class="gr"><label>Fill the tank with</label><select id="sTapF" data-tap="f"><option value="0">Tap water</option><option value="1">RO water (no minerals, no buffer)</option></select></div></div>
+  <div class="g"><div class="gt">Time</div><div class="gr"><label style="color:var(--tx)"><input id="sReal" type="checkbox"> Realism mode</label></div><div class="gr"><label>Time always runs 1 s = 1 s and follows the real clock of where you are (day and night, lamp timer). No fast-forward and no pause. When you are away the tank keeps living, and you get a report when you come back.</label></div></div>
   <div class="gr end"><button id="sGo" class="go">Start</button><button id="sLoad">My aquariums</button><button id="sBack" hidden>Back</button></div>
  </div></div>
  <div id="settings" hidden>
@@ -68,7 +69,7 @@ label{color:var(--mut);font-size:12px}
   <select id="res"><option value="1">1 cm (coarse)</option><option value="0.5" selected>0.5 cm (standard)</option><option value="0.25">0.25 cm</option><option value="0.1">0.1 cm (nano tanks)</option></select>
   <label>Room °C</label><input type="number" id="roomT" min="5" max="35" value="22" title="Temperature of the room: the tank cools down or warms up to this unless a heater is on"><label>Water</label><select id="tapT" data-tap="t" title="The tap water you have"></select><select id="tapF" data-tap="f" title="What the tank is filled with, and what water changes use"><option value="0">Fill with tap water</option><option value="1">Fill with RO water</option></select>
   </div>
-  <button id="newTank" title="Set up a new aquarium">New tank</button><button id="saveBtn" title="Save this aquarium now (it is also saved automatically)">Save tank</button><button id="slotsBtn" title="Open one of your saved aquariums">Load</button><button id="exp" title="Save this tank to a file">Export</button><button id="imp" title="Load a tank from a file">Import</button><button id="aboutBtn" title="Size, volume, room temperature and age of this tank">About this tank</button><input type="file" id="file" accept=".json,application/json" hidden>
+  <label id="realLbl" title="Time always runs 1 s = 1 s and follows the real clock where you are. No fast-forward, no pause." style="color:var(--tx);display:inline-flex;align-items:center;gap:4px;border:1px solid var(--mut);border-radius:7px;padding:3px 8px;cursor:pointer"><input type="checkbox" id="realChk"> Realism mode</label><button id="newTank" title="Set up a new aquarium">New tank</button><button id="saveBtn" title="Save this aquarium now (it is also saved automatically)">Save tank</button><button id="slotsBtn" title="Open one of your saved aquariums">Load</button><button id="exp" title="Save this tank to a file">Export</button><button id="imp" title="Load a tank from a file">Import</button><button id="aboutBtn" title="Size, volume, room temperature and age of this tank">About this tank</button><input type="file" id="file" accept=".json,application/json" hidden>
   <button id="setX" title="Close">✕</button>
  </div>
  <div id="view"><div id="stats"></div></div>
@@ -87,6 +88,7 @@ label{color:var(--mut);font-size:12px}
 const RGB={1:[.88,.79,.54],2:[.55,.56,.59],3:[.36,.37,.4],4:[.48,.29,.16],5:[.18,.62,.31],6:[.74,.7,.6],7:[.78,.2,.24],8:[.1,.4,.22],9:[.6,.82,.26],10:[.22,.42,.36],11:[.95,.52,.45],12:[.3,.56,.16]};
 const NAMES={1:'sand',2:'gravel',3:'rock',4:'wood',5:'plants'};
 const $=id=>document.getElementById(id), rnd=(a,b)=>a+Math.random()*(b-a);
+var REAL=false,CATCH=null,HOLD=false,LASTLOAD=null,REALT={last:Date.now(),busy:false};   // realism mode; the 'while you were away' calculation (CATCH) and the autosave lock (HOLD) while its report waits for an answer
 const view=$('view'),renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));view.appendChild(renderer.domElement);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.5,3000);
@@ -483,7 +485,7 @@ async function serializeTank(){                 // the whole tank as one JSON st
     for(let i=0;i<n;i++){const t=g[i];if(!t)continue;buf[i]=t;buf[n+i]=v[i];buf[10*n+i]=sk[i];if(t>=3){const k=cc[i],o=2*n+i*4,j=oid[i],p=6*n+i*4;buf[o]=k>>>24;buf[o+1]=(k>>>16)&255;buf[o+2]=(k>>>8)&255;buf[o+3]=k&255;buf[p]=j>>>24;buf[p+1]=(j>>>16)&255;buf[p+2]=(j>>>8)&255;buf[p+3]=j&255;}}
     let gz=false,data=buf;
     if(typeof CompressionStream!=='undefined'){data=await pipe(buf,CompressionStream,'gzip');gz=true;}
-    const out=JSON.stringify({app:'aquarium-sandbox',ver:SAVE_VER,gv:APP_VER,tr:FL.show?1:0,vs,reqVs,nx,ny,nz,gz,air,cy:{M1:CY.M1,M2:CY.M2,M3:CY.M3,D:CY.D,F:CY.F,B1:CY.B1,B2:CY.B2,M4:CY.M4,kh:CY.kh,gh:CY.gh,co2:CY.co2,o2:CY.o2,lt:LT,R:CY.R,A:CY.A,X:CY.X,day:CY.day,T:CY.T,G:CY.G,H:CY.H,Bf:CY.Bf,Oc:CY.Oc,Wres:CY.Wres,Wv:CY.Wv,tapT:CY.tapT,tapRO:CY.tapRO,temp:CY.temp,heat:CY.heat,set:CY.set,room:CY.room},pl:[...PLN.values()].map(r=>[r.id,r.key,r.bx,r.by,r.bz,r.seed,r.vb,r.sz,r.S.c,r.S.tip,r.S.rc,r.h,r.st?[r.st.l,r.st.n,r.st.p,r.st.h,r.st.rot]:null,r.rz||[],r.ns||1,r.nsT||0,r.alg||0]),fl:floaters.map(f=>[f.x,f.z,f.ph,f.cells,f.key||null,f.S?f.S.c:0,f.S?f.S.rc:0,f.seed||0,f.vb||0,f.sz||1,f.h==null?1:f.h,f.st?[f.st.l,f.st.n,f.st.p,f.st.h,f.st.rot]:null]),flow:{q:FL.q,ins:FL.ins.map(s=>[...s.w,...s.d]),outs:FL.outs.map(s=>s.w)},cam:cam.position.toArray(),tgt:controls.target.toArray(),alg:algSave(),fa:faunaSave(),co:corpseSave(),data:b64(data)});
+    const out=JSON.stringify({app:'aquarium-sandbox',ver:SAVE_VER,gv:APP_VER,tr:FL.show?1:0,vs,reqVs,nx,ny,nz,gz,air,savedAt:Date.now(),real:REAL?1:0,run:CY.on?1:0,cy:{spd:CY.spd,M1:CY.M1,M2:CY.M2,M3:CY.M3,D:CY.D,F:CY.F,B1:CY.B1,B2:CY.B2,M4:CY.M4,kh:CY.kh,gh:CY.gh,co2:CY.co2,o2:CY.o2,lt:LT,R:CY.R,A:CY.A,X:CY.X,day:CY.day,T:CY.T,G:CY.G,H:CY.H,Bf:CY.Bf,Oc:CY.Oc,Wres:CY.Wres,Wv:CY.Wv,tapT:CY.tapT,tapRO:CY.tapRO,temp:CY.temp,heat:CY.heat,set:CY.set,room:CY.room},pl:[...PLN.values()].map(r=>[r.id,r.key,r.bx,r.by,r.bz,r.seed,r.vb,r.sz,r.S.c,r.S.tip,r.S.rc,r.h,r.st?[r.st.l,r.st.n,r.st.p,r.st.h,r.st.rot]:null,r.rz||[],r.ns||1,r.nsT||0,r.alg||0]),fl:floaters.map(f=>[f.x,f.z,f.ph,f.cells,f.key||null,f.S?f.S.c:0,f.S?f.S.rc:0,f.seed||0,f.vb||0,f.sz||1,f.h==null?1:f.h,f.st?[f.st.l,f.st.n,f.st.p,f.st.h,f.st.rot]:null]),flow:{q:FL.q,ins:FL.ins.map(s=>[...s.w,...s.d]),outs:FL.outs.map(s=>s.w)},cam:cam.position.toArray(),tgt:controls.target.toArray(),alg:algSave(),fa:faunaSave(),co:corpseSave(),data:b64(data)});
     return out;
 }
 async function exportTank(){
@@ -508,18 +510,18 @@ async function loadTankText(text){              // returns true when loaded, 'ea
     const n=g.length;if(b.length!==n*6&&b.length!==n*10&&b.length!==n*11)throw 2;
     for(let i=0;i<n;i++){g[i]=b[i];v[i]=b[n+i];const q=2*n+i*4;cc[i]=((b[q]<<24)|(b[q+1]<<16)|(b[q+2]<<8)|b[q+3])>>>0;if(b.length>=n*11)sk[i]=b[10*n+i];if(b.length>=n*10){const r=6*n+i*4;oid[i]=((b[r]<<24)|(b[r+1]<<16)|(b[r+2]<<8)|b[r+3])>>>0;}}objRebuild(b.length>=n*10);
     reqVs=o.reqVs||o.vs;idle=0;dirty=true;air=!!o.air;setBubbles();FL.show=o.tr===1;$('wShow').classList.toggle('on',FL.show);
-    floaters=(o.fl||[]).map(f=>{const e={x:f[0],z:f[1],ph:f[2],vx:0,vz:0,cells:f[3],alive:true};if(f[4]&&SP[f[4]])Object.assign(e,{key:f[4],S:{...SP[f[4]],c:f[5],rc:f[6]},seed:f[7],vb:f[8],sz:f[9],rs:0,vol:f[3].length*vs**3,t:0,bud:1,att:null,ox:0,oz:0,h:f[10]==null?1:f[10],st:f[11]?{l:f[11][0],n:f[11][1],p:f[11][2],h:f[11][3],rot:f[11][4]}:{l:0,n:0,p:0,h:0,rot:0}});return e;});FL.fdirty=true;if(o.cy)Object.assign(CY,o.cy,{hist:[]});algLoad(o.alg);faunaLoad(o.fa);corpseLoad(o.co);
+    floaters=(o.fl||[]).map(f=>{const e={x:f[0],z:f[1],ph:f[2],vx:0,vz:0,cells:f[3],alive:true};if(f[4]&&SP[f[4]])Object.assign(e,{key:f[4],S:{...SP[f[4]],c:f[5],rc:f[6]},seed:f[7],vb:f[8],sz:f[9],rs:0,vol:f[3].length*vs**3,t:0,bud:1,att:null,ox:0,oz:0,h:f[10]==null?1:f[10],st:f[11]?{l:f[11][0],n:f[11][1],p:f[11][2],h:f[11][3],rot:f[11][4]}:{l:0,n:0,p:0,h:0,rot:0}});return e;});FL.fdirty=true;if(o.cy)Object.assign(CY,o.cy,{hist:[]});floaters.forEach(f=>{f.t=CY.day;});algLoad(o.alg);faunaLoad(o.fa);corpseLoad(o.co);
     PLN=new Map();(o.pl||[]).forEach(a=>{const ob=objs.get(a[0]);if(!ob||!SP[a[1]])return;PLN.set(a[0],{id:a[0],key:a[1],f:SP[a[1]].f,S:{...SP[a[1]],c:a[8],tip:a[9],rc:a[10]},bx:a[2],by:a[3],bz:a[4],seed:a[5],vb:a[6],sz:a[7],rs:a[7],vol:ob.idx.length*vs**3,hgt:(ob.b[1]-ob.a[1]+1)*vs,h:a[11]==null?1:a[11],st:a[12]?{l:a[12][0],n:a[12][1],p:a[12][2],h:a[12][3],rot:a[12][4]}:undefined,rz:a[13]||[],ns:a[14]||1,nsT:a[15]||0,alg:a[16]||0,t:CY.day,f_:0,lim:''});});if(o.cy&&o.cy.lt){Object.assign(LT,o.cy.lt);lampBuild();}
     if(o.flow){FL.q=o.flow.q||600;$('wq').value=FL.q;$('wql').textContent=FL.q+' L/h';o.flow.ins.forEach(s=>addFlowW('in',s.slice(0,3),s.slice(3)));o.flow.outs.forEach(s=>addFlowW('out',s));}
     if(o.cam&&o.tgt){cam.position.fromArray(o.cam);controls.target.fromArray(o.tgt);controls.update();}
     $('L').value=Math.round(nx*vs);$('W').value=Math.round(nz*vs);$('H').value=Math.round(ny*vs);
-    mode='orbit';sync();msg('Loaded');return true;                                     // an opened tank starts in Orbit (a new tank still starts in Paint)
+    setReal(!!o.real);simSet(o.run===undefined?false:!!o.run);LASTLOAD={text,savedAt:+o.savedAt||0,run:o.run===undefined?null:!!o.run};mode='orbit';sync();msg('Loaded');return true;                                     // an opened tank starts in Orbit (a new tank still starts in Paint)
   }catch(e){msg('Could not import that file');return built?false:'early';}
 }
 $('exp').onclick=exportTank;$('imp').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];if(f)importTank(f);e.target.value='';};
 // ===== saving: several aquariums kept in the browser (IndexedDB), autosave, thumbnails =====
-const APP_VER='0.1.0',SAVE_VER=2;                // SAVE_VER goes up when the file format changes
+const APP_VER='0.2.0',SAVE_VER=2;                // SAVE_VER goes up when the file format changes
 let DB=null,SLOT=null,LASTTHUMB=null,slotBusy=false,lastSaveEnd=0,lastSaveMs=0;   // SLOT: the aquarium that is open {id,name,created}; null = nothing is autosaved
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const newId=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10);
@@ -539,7 +541,7 @@ function snapThumb(){                           // a small picture of what the c
 }
 function showSaved(ok,txt){const e=$('saveInfo');if(!e)return;e.textContent=ok?((SLOT?SLOT.name+' \u00b7 ':'')+'saved '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})):(txt||'not saved');e.style.opacity=ok?.45:1;e.style.color=ok?'':'#ff8a65';}
 async function saveCurrent(){                   // write the open aquarium to its slot (one previous copy is kept, renewed every 10 minutes)
-  if(!SLOT||!DB||slotBusy)return false;slotBusy=true;const t0=performance.now();
+  if(!SLOT||!DB||slotBusy||HOLD)return false;slotBusy=true;const t0=performance.now();
   try{if(document.visibilityState==='visible'){const th=snapThumb();if(th)LASTTHUMB=th;}                   // hidden tabs may not draw: keep the last picture
     const json=await serializeTank(),old=await dbGet('meta',SLOT.id);let prev=null,prevAt=old&&old.prevAt||0;
     if(old&&Date.now()-prevAt>6e5){prev=await dbGet('data',SLOT.id);if(prev!=null)prevAt=old.saved;}
@@ -556,14 +558,14 @@ async function slotNewCurrent(name){            // the tank that was just create
 async function slotOpen(id){
   await saveBeforeLeave();const m=await dbGet('meta',id),txt=await dbGet('data',id);if(!m||txt==null){msg('That aquarium could not be read');return;}
   const keep=SLOT;SLOT=null;const ok=await loadTankText(txt);
-  if(ok===true){SLOT={id:m.id,name:m.name,created:m.created};$('start').hidden=true;slotsClose();showSaved(true);}
+  if(ok===true){SLOT={id:m.id,name:m.name,created:m.created};$('start').hidden=true;slotsClose();showSaved(true);await offlineOffer(m.saved);}
   else if(ok==='early')SLOT=keep;
   else msg('Could not open it fully. Your saved copy is untouched.');
 }
 async function importTank(file){                // a file becomes a new aquarium in the list
   if(file.size>2e8){msg('That file is too large');return;}
   await saveBeforeLeave();const keep=SLOT;SLOT=null;const ok=await loadTankText(await file.text());
-  if(ok===true){await slotNewCurrent(file.name.replace(/\.json$/i,''));$('start').hidden=true;slotsClose();}else if(ok==='early')SLOT=keep;
+  if(ok===true){$('start').hidden=true;slotsClose();await offlineOffer(0);await slotNewCurrent(file.name.replace(/\.json$/i,''));}else if(ok==='early')SLOT=keep;
 }
 async function slotCopy(id,backup){
   const m=await dbGet('meta',id),txt=await dbGet('data',backup?id+'~':id);if(!m||txt==null)return;
@@ -1075,12 +1077,12 @@ function cycInit(p){
   const sw=$('simwin');
   const b=(t,fn,id,to)=>{const e=document.createElement('button');e.textContent=t;e.onclick=fn;if(id)e.id=id;(to||p).appendChild(e);return e;};
   // --- Simulation window (top bar): time and what goes into the water ---
-  b('Simulation: off',()=>{CY.on=!CY.on;$('cyOn').textContent='Simulation: '+(CY.on?'on':'off');$('cyOn').classList.toggle('on',CY.on);cyDraw();},'cyOn',sw);
+  b('Simulation: off',()=>{if(REAL&&CY.on){realLock();return;}CY.on=!CY.on;$('cyOn').textContent='Simulation: '+(CY.on?'on':'off');$('cyOn').classList.toggle('on',CY.on);cyDraw();},'cyOn',sw);
   const sp=document.createElement('select');sp.id='cySpd';sp.title='Simulated time per real second';
   [['1 s = 1 s (normal)',1/86400],['1 s = 1 min (fast)',1/1440],['1 s = 1 hour (fastest)',1/24],['1 s = 2 hours (debug)',1/12],['1 s = 4 hours (debug)',1/6],['1 s = 6 hours (debug)',.25],['1 s = 1 day (debug)',1]].forEach(([n,v],i)=>{const o=document.createElement('option');o.value=v;o.textContent=n;if(i===0)o.selected=true;sp.appendChild(o);});
-  sp.onchange=()=>{CY.spd=+sp.value;if(CY.spd>1/24+1e-9)msg('Debug speed: the animals do not move faster than at the >>> speed.');simSpeedUI();};sw.appendChild(sp);
-  const setSpd=v=>{CY.spd=v;[...sp.options].forEach((o,i)=>{if(Math.abs(+o.value-v)<1e-9)sp.selectedIndex=i;});if(!CY.on)$('cyOn').click();simSpeedUI();};   // the buttons in the top bar drive the same speed as this list
-  $('sPause').onclick=()=>{if(CY.on)$('cyOn').click();simSpeedUI();};
+  sp.onchange=()=>{if(REAL){realLock();return;}CY.spd=+sp.value;if(CY.spd>1/24+1e-9)msg('Debug speed: the animals do not move faster than at the >>> speed.');simSpeedUI();};sw.appendChild(sp);
+  const setSpd=v=>{if(REAL){realLock();return;}CY.spd=v;[...sp.options].forEach((o,i)=>{if(Math.abs(+o.value-v)<1e-9)sp.selectedIndex=i;});if(!CY.on)$('cyOn').click();simSpeedUI();};   // the buttons in the top bar drive the same speed as this list
+  $('sPause').onclick=()=>{if(REAL){realLock();return;}if(CY.on)$('cyOn').click();simSpeedUI();};
   $('sPlay').onclick=()=>setSpd(1/86400);$('sFast').onclick=()=>setSpd(1/1440);$('sFaster').onclick=()=>setSpd(1/24);
   simSpeedUI();
   b('Feed (pinch)',()=>{foodPinch();cyDraw();},null,sw);
@@ -1239,7 +1241,7 @@ function foodInit(){
   PT.pts=new THREE.Points(geo,new THREE.PointsMaterial({vertexColors:true,size:Math.max(.45,vs*.9),transparent:true,opacity:.95,depthWrite:false}));
   PT.pts.frustumCulled=false;PT.pts.renderOrder=3;tank.add(PT.pts);
 }
-function poopSpawn(x,y,z,m){                      // a dropping: a brown pellet that sinks slowly and then breaks down with the rest of the debris, releasing ammonia as it goes
+function poopSpawn(x,y,z,m){if(CATCH){if(CY.on)CY.D+=m;return;}                      // a dropping: a brown pellet that sinks slowly and then breaks down with the rest of the debris, releasing ammonia as it goes
   if(PT.n>=PT.cap)return;const i=PT.n++;
   PT.pos[i*3]=Math.min(nx*vs-.3,Math.max(.3,x));PT.pos[i*3+1]=Math.min(ny*vs-.5,Math.max(.3,y));PT.pos[i*3+2]=Math.min(nz*vs-.3,Math.max(.3,z));
   PT.m[i]=m;PT.age[i]=0;PT.st[i]=4;PT.fl[i]=0;
@@ -1288,7 +1290,9 @@ function mkFeed(){const b=document.createElement('button');b.id='bFeed';b.textCo
 // ===== step 1 of plants: lamp (PAR), clock, photosynthesis and respiration (O2 / CO2) =====
 const LT={on:true,par30:45,power:100,start:9,end:17};
 const FIX=[['Nano LED',25],['Planted LED',45],['High light',80],['Very high',130]];
-function hourNow(){return (8+CY.day*24)%24;}                       // day 1 starts at 08:00
+function hourNow(){
+  if(REAL){const d=new Date(CATCH?CATCH.ms:Date.now());return d.getHours()+d.getMinutes()/60+d.getSeconds()/3600;}   // realism mode: the clock of where you are
+  return (8+CY.day*24)%24;}                       // day 1 starts at 08:00
 function lightOn(){const h=hourNow();return LT.on&&(LT.start<LT.end?(h>=LT.start&&h<LT.end):(h>=LT.start||h<LT.end));}
 function lightPAR(){                                               // PAR at the plants; weakens with depth and under floating plants
   if(!lightOn())return 0;
@@ -1793,6 +1797,7 @@ const FLG={frogbit:{rg:.1,mx:1,par:50,rep:2.5},duckweed:{rg:.25,mx:1,par:40,rep:
 for(const k in FLG)Object.assign(SP[k],FLG[k]);
 const FGR={i:0};
 function plantRegen(r){
+  if(CATCH&&CATCH.defer&&r.vol>0){CATCH.dirty.add(r.id);return;}   // while away is calculated, the voxels are rebuilt once a simulated day
   const o=objs.get(r.id),old=r.vol||0;
   if(o)for(const id of o.idx)if(oid[id]===r.id&&g[id]>=3){g[id]=0;oid[id]=0;}
   r.st=r.st||{l:0,n:0,p:0,h:0,rot:0};
@@ -2352,7 +2357,7 @@ function secOpen(id){return SEC[id]===undefined?(id==='n'||id==='w'):!!SEC[id];}
     $('L').value=$('sL').value;$('W').value=$('sW').value;$('H').value=$('sH').value;$('res').value=$('sRes').value;
     tapSet(+$('sTapT').value,+$('sTapF').value,false);
     SLOT=null;FL.show=false;$('wShow').classList.remove('on');build(+$('sL').value||60,+$('sW').value||30,+$('sH').value||36,+$('sRes').value);
-    st.hidden=true;slotNewCurrent($('sName')?$('sName').value:'');
+    setReal($('sReal')&&$('sReal').checked);st.hidden=true;slotNewCurrent($('sName')?$('sName').value:'');
   };
   $('sBack').onclick=()=>{st.hidden=true;};
   $('sLoad').onclick=()=>slotsOpen();
@@ -2908,7 +2913,7 @@ function faunaBio(dt){                          // metabolism over dt simulated 
     if(a.health<=0)dead.push(a);}
   for(const a of dead){const i=FAUNA.indexOf(a);if(i<0)continue;
     const why=a.res<=0?'starved':(CY.day-a.born>SPECIES[a.sp].life)?'died of old age':(a.cod||'died');
-    corpseAdd(a);if(a===FHELD)FHELD=null;FAUNA.splice(i,1);msg(SPECIES[a.sp].name+' '+why+'. The body stays and will slowly decay, fouling the water.');}   // the body decays little by little (see corpseBio)
+    corpseAdd(a);if(a===FHELD)FHELD=null;FAUNA.splice(i,1);if(CATCH)CATCH.deaths.push({sp:a.sp,name:SPECIES[a.sp].name,why,day:CY.day});else msg(SPECIES[a.sp].name+' '+why+'. The body stays and will slowly decay, fouling the water.');}   // the body decays little by little (see corpseBio)
 }
 function faunaDrop(a){                          // a snail that cannot get free lets go: it falls through the leaves to the next surface below, or, on thick ground, moves to a free spot nearby
   const x=a.pos.x,z=a.pos.z;let y=a.pos.y-.5,k=0,T=null;
@@ -3607,6 +3612,230 @@ addEventListener('resize',resize);
   new ResizeObserver(()=>resize()).observe(view);
 })();
 
+// ===== realism mode, and what happened while you were away =====
+// Realism mode: time always runs 1 s = 1 s and follows the real clock of the place you are in (lamp timer, day and night).
+// Away report: when a saved tank is opened, the time since it was saved is calculated with the same models that run live
+// (water chemistry, bacteria, plants, algae, animals), headless and in coarse steps. The result is shown as a report; you accept it or go back.
+const OFF={MAXD:45,SILENT_MS:3*6e4,DIALOG_MS:15*6e4};
+function fmtDur(ms){const m=Math.round(ms/6e4);if(m<60)return Math.max(1,m)+' min';const h=Math.floor(m/60),mm=m%60;if(h<48)return h+' h'+(mm?' '+mm+' min':'');const d=Math.floor(h/24);return d+' days'+(h%24?' '+(h%24)+' h':'');}
+function simSet(on){                                  // switch the simulation on or off and keep the buttons in step
+  CY.on=REAL?true:!!on;
+  const b=$('cyOn');if(b){b.textContent='Simulation: '+(CY.on?'on':'off');b.classList.toggle('on',CY.on);}
+  const sp=$('cySpd');if(sp)[...sp.options].forEach((o,i)=>{if(Math.abs(+o.value-CY.spd)<1e-9)sp.selectedIndex=i;});
+  REALT.last=Date.now();try{cyDraw();}catch(e){}
+}
+function realLock(){msg('Realism mode: time always runs 1 s = 1 s. Switch it off in the menu (wheel) to pause or fast-forward.');}
+function setReal(on){
+  REAL=!!on;const c=$('realChk');if(c)c.checked=REAL;
+  if(REAL)CY.spd=1/86400;
+  ['sPause','sFast','sFaster'].forEach(id=>{const e=$(id);if(e)e.disabled=REAL;});
+  const sp=$('cySpd');if(sp)sp.disabled=REAL;
+  simSet(CY.on);REALT.last=Date.now();
+}
+// ---- real time keeps running even when the browser slows the page down (a background tab, a sleeping laptop)
+function realDt(dt){
+  const now=Date.now();let r=dt;
+  if(REAL&&CY.on&&!HOLD&&!REALT.busy){const wall=(now-REALT.last)/1000;
+    if(wall>90){REALT.busy=true;realResume(wall);r=0;}
+    else if(wall>dt)r=Math.min(wall,90);}
+  REALT.last=now;return r;
+}
+async function realResume(wall){
+  const ms=wall*1000;HOLD=true;let res=null;
+  try{res=await offlineRun(ms,Date.now()-ms);}catch(e){console.error(e);if(CATCH)CATCH=null;}
+  HOLD=false;
+  if(res&&ms>=OFF.DIALOG_MS)await offShow(res,{title:'Time passed while this page was in the background',ms,both:false});
+  else if(res)msg('Caught up '+fmtDur(ms)+' of real time.');
+  $('offWin').hidden=true;simSet(true);idle=0;dirty=true;FL.fdirty=true;REALT.last=Date.now();REALT.busy=false;
+}
+// ---- numbers before and after
+function offSnap(){
+  const V=cyV(),c1=CY.M1/V*UN.a;
+  const w={nh:c1,nh3:cyFree(c1),no2:CY.M2/V*UN.i,no3:CY.M3/V*UN.t,po4:CY.M4/V,ph:cyPH(),kh:CY.kh,gh:CY.gh,o2:CY.o2,temp:CY.temp,green:(CY.G||0)*100,white:(CY.H||0)*100,debris:CY.D/V};
+  const an=FAUNA.map(a=>({a,sp:a.sp,res:a.res,health:a.health}));
+  const sz=new Map(),hl=new Map();for(const r of PLN.values()){sz.set(r.id,Math.min(1,r.sz/SP[r.key].mx));hl.set(r.id,r.h==null?1:r.h);}
+  let gl=0,gc=0,hl2=0,dust=0;
+  if(ALG){for(const wl of ALG.walls)for(let i=0;i<wl.cov.length;i++){gl+=wl.cov[i];gc++;}for(const h of ALG.hair)hl2+=h.len;}
+  for(const r of PLN.values())dust+=r.alg||0;
+  return {w,an,sz,hl,fl:floaters.length,alg:{glass:gc?gl/gc*100:0,hair:ALG?ALG.hair.length:0,hairLen:hl2,dust:PLN.size?dust/PLN.size*100:0},day:CY.day,corpses:CORPSES.length};
+}
+function catchCover(){let n=0;for(const f of floaters)for(const c of f.cells)if(c[1]===ny-1)n++;CY.cover=Math.min(1,n/(nx*nz));}
+// ---- the calculation
+async function offlineRun(ms,startMs){
+  if(CATCH||!g)return null;
+  let days=ms/864e5,capped=false;if(days>OFF.MAXD){days=OFF.MAXD;capped=true;}
+  rebuild();dirty=false;shadeBuild();catchCover();
+  CY.on=true;
+  const before=offSnap();
+  CATCH={ms:startMs,deaths:[],dirty:new Set(),defer:true,diedP:0,pk:{nh3:0,no2:0,o2:99,tmax:-99,tmin:99,green:0,white:0}};
+  floaters.forEach(f=>{f.t=CY.day;});PLN.forEach(r=>{r.t=CY.day;});
+  const h=.02,pStep=.25,pk=CATCH.pk;let done=0,accP=0,accD=0,last=performance.now();
+  offBusy(0);
+  try{
+    while(done<days-1e-9){
+      const dt=Math.min(h,days-done);
+      CATCH.ms=startMs+done*864e5;                              // the clock at the start of this step (used by realism mode for the lamp)
+      catchFish(dt);cyStep(dt);
+      done+=dt;accP+=dt;accD+=dt;
+      const V=cyV(),c1=CY.M1/V*UN.a;
+      pk.nh3=Math.max(pk.nh3,cyFree(c1));pk.no2=Math.max(pk.no2,CY.M2/V*UN.i);pk.o2=Math.min(pk.o2,CY.o2);
+      pk.tmax=Math.max(pk.tmax,CY.temp);pk.tmin=Math.min(pk.tmin,CY.temp);pk.green=Math.max(pk.green,(CY.G||0)*100);pk.white=Math.max(pk.white,(CY.H||0)*100);
+      if(CY.day>=CY.hAcc){CY.hist.push([c1,CY.M2/V*UN.i,CY.M3/V*UN.t,CY.M4/V]);CY.hAcc+=.25;if(CY.hist.length>400)CY.hist.shift();}
+      if(accP>=pStep-1e-9){catchPass(accP);accP=0;}
+      if(accD>=1-1e-9){catchDay();accD=0;}
+      if(performance.now()-last>40){offBusy(done/days);await new Promise(r=>setTimeout(r,0));last=performance.now();}
+    }
+    if(accP>1e-6)catchPass(accP);
+    CATCH.defer=false;catchDay();
+    for(let k=0;k<12;k++)floatSeparate(.2);floatLayer();      // buds that appeared in the meantime find their place on the surface
+    FL.fdirty=true;PT.Dp=CY.D;FSURF.t=0;stats();
+  }catch(err){CATCH=null;CY.on=false;$('offWin').hidden=true;throw err;}
+  const deaths=CATCH.deaths,diedP=CATCH.diedP;CATCH=null;
+  CY.on=false;idle=0;dirty=true;
+  $('offWin').hidden=true;
+  return {before,after:offSnap(),deaths,diedP,pk,days,ms,capped,newPlants:[...PLN.keys()].filter(id=>!before.sz.has(id)).length};
+}
+function catchFish(h){                                // fish digestion (live, this is done by fishUpdate): the stomach empties into the body and the water
+  const q=cyTF();
+  for(const a of FAUNA){const S=SPECIES[a.sp];if(S.kind!=='fish')continue;
+    const dig=Math.min(a.gut,fishTraits(S).digest*q*h);a.gut-=dig;a.res=Math.min(1,a.res+dig*.5/5);CY.D+=dig*.25;}
+}
+function catchBio(need){                              // biofilm: the same film the live animals graze, random surfaces
+  const ids=faunaSurfaces();if(!ids.length)return 0;let got=0,tries=0;
+  while(got<need-1e-9&&tries<600){tries++;const j=ids[(Math.random()*ids.length)|0],m=bfAvail(j);if(m<=1e-6)continue;
+    const e=Math.min(m,need-got),full=vs*vs*bfDens(g[j]),rem=(m-e)/full;FBF[j]=rem<=.001?CY.day:CY.day+BFTAU*Math.log(1-rem);got+=e;}
+  return got;
+}
+function catchGraze(dt){                              // snails graze algae (glass, hair, leaf dust, then biofilm); fish only nibble biofilm. Nobody feeds anybody while you are away.
+  if(!FAUNA.length||!ALG)return;
+  const q=cyTF(),P={glass:0,hair:0,dust:0},dl=[];
+  for(const w of ALG.walls)for(let i=0;i<w.cov.length;i++)P.glass+=w.cov[i];P.glass*=CELLMG;
+  for(const h of ALG.hair)P.hair+=h.len*HAIRMG;
+  for(const r of PLN.values()){if(!(r.alg>.01))continue;const ob=objs.get(r.id);if(!ob)continue;const ar=ob.idx.length*vs*vs*.5*DUSTMG;dl.push(r);P.dust+=r.alg*ar;r._ar=ar;}
+  const take=(need,order)=>{let got=0;
+    for(const k of order){if(got>=need-1e-9)break;if(k==='bio'){got+=catchBio(need-got);continue;}
+      const have=P[k];if(have<=1e-9)continue;const e=Math.min(have,need-got),f=1-e/have;
+      if(k==='glass'){for(const w of ALG.walls){for(let i=0;i<w.cov.length;i++)w.cov[i]*=f;w.dirty=true;}}
+      else if(k==='hair'){for(const h of ALG.hair)h.len*=f;}
+      else for(const r of dl)r.alg*=f;
+      P[k]-=e;got+=e;}
+    return got;};
+  for(const a of FAUNA){const S=SPECIES[a.sp];
+    if(S.kind==='fish'){const want=Math.min(a.gutCap-a.gut+1.5*q*dt,.5*dt*(1.15-.9*a.res));   // about half a mg a day: enough to slow the hunger, not to stop it
+      if(want>0){const got=take(want,['bio']);if(got>0){a.gut=Math.min(a.gutCap,a.gut+got);cyEat(got);}}}
+    else{const want=Math.min(a.gutCap-a.gut+DIGEST*q*dt,a.app*q*(1.15-.9*a.res)*dt*.75);
+      if(want>0){const got=take(want,['glass','hair','dust','bio']);if(got>0)a.gut+=got;}}}
+  ALG.hair=ALG.hair.filter(h=>h.len>.05);ALG.hdirty=true;
+}
+function catchPass(dt){                               // every quarter day: animals eat, plants grow, algae grow
+  catchGraze(dt);
+  for(const id of [...PLN.keys()]){const r=PLN.get(id);if(!r)continue;if(!objs.get(r.id)){PLN.delete(id);continue;}
+    r.t=CY.day;
+    if(plantStep(r,dt)==='dead'){plantDie(r);CATCH.diedP++;continue;}
+    plantRepro(r,dt);plantBush(r,dt);}
+  if(floaters.length){for(const f of floaters)f.t=CY.day-dt;FGR.i=0;let gd=0;do{floaterGrowth();gd++;}while(FGR.i<floaters.length&&gd<400);}
+  const fs=frame;frame=0;try{algaeStep(dt);}finally{frame=fs;}
+}
+function catchDay(){                                  // once a simulated day: the new plant sizes go into the voxels and the counters the water model reads are refreshed
+  const was=CATCH.defer;CATCH.defer=false;
+  for(const r of [...PLN.values()]){if(CATCH.dirty.has(r.id)||r.sz>r.rs*1.06||r.sz<r.rs*.94||(r.st&&tkey(r.st)!==r.tk))plantRegen(r);}
+  CATCH.dirty.clear();CATCH.defer=was;
+  rebuild();dirty=false;
+  CY.pv=((stat.pl||0)+floaters.reduce((s,f)=>s+f.cells.length,0))*vs**3;CY.pvw=(stat.pl||0)*vs**3;
+  catchCover();shadeBuild();FSURF.t=0;
+}
+// ---- the window: progress, then the report
+(function(){
+  const css=document.createElement('style');css.textContent=`
+  button:disabled,select:disabled{opacity:.4;cursor:not-allowed}
+  #offWin{position:fixed;inset:0;z-index:120;display:flex;align-items:center;justify-content:center;background:rgba(5,15,25,.9);backdrop-filter:blur(3px)}#offWin[hidden]{display:none}
+  #offWin .card{background:var(--panel);border:1px solid var(--mut);border-radius:14px;padding:16px 20px;width:min(660px,94vw);max-height:92vh;overflow:auto;box-shadow:0 10px 40px #000a}
+  #offWin h2{margin:0 0 6px;font-size:20px}#offWin h3{margin:14px 0 4px;font-size:14px;border-top:1px solid var(--mut);padding-top:8px}#offWin p{margin:4px 0;color:var(--mut)}
+  #offWin ul{margin:4px 0;padding-left:18px}#offWin li{margin:2px 0}
+  #offWin table{width:100%;border-collapse:collapse;font-size:13px}#offWin td,#offWin th{padding:2px 6px;border-bottom:1px solid #8883;text-align:right;white-space:nowrap}#offWin td:first-child,#offWin th:first-child{text-align:left;white-space:normal}#offWin th{color:var(--mut);font-weight:500}
+  #offWin .ok{color:#5bd68a}#offWin .wn{color:#ffc247}#offWin .bd{color:#ff5a5a}
+  #offWin .bar2{height:8px;background:#8883;border-radius:4px;overflow:hidden;margin:14px 0}#offWin .bar2 i{display:block;height:100%;width:0;background:var(--ac)}
+  #offBtn{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;margin-top:14px}#offBtn .go{background:#2b8a5a;color:#fff;border-color:#2b8a5a;padding:6px 18px;font-size:14px}`;
+  document.head.appendChild(css);
+  const w=document.createElement('div');w.id='offWin';w.hidden=true;w.innerHTML='<div class="card"><h2 id="offT"></h2><div id="offBody"></div><div id="offBtn"></div></div>';document.body.appendChild(w);
+  $('realChk').onchange=()=>{setReal($('realChk').checked);msg(REAL?'Realism mode on: real time (1 s = 1 s) and the clock of where you are.':'Realism mode off.');if(SLOT)saveCurrent();};
+})();
+function offBusy(p){
+  $('offT').textContent='Calculating what happened while you were away\u2026';
+  $('offBody').innerHTML='<p>Water, bacteria, plants, algae and animals are calculated with the same rules as the live tank.</p><div class="bar2"><i style="width:'+Math.round(p*100)+'%"></i></div>';
+  $('offBtn').innerHTML='';$('offWin').hidden=false;
+}
+const hungerWord=r=>r<=0?'starving':r<.25?'very hungry':r<.55?'hungry':r<.85?'fed':'well fed';
+function offReport(R,o){
+  const b=R.before,a=R.after,W0=b.w,W1=a.w,pk=R.pk,pc=x=>Math.round(x*100)+'%',ar=' \u2192 ';
+  const cls=(v,w,r)=>v>=r?'bd':v>=w?'wn':'ok';
+  const row=(n,x0,x1,u,d,w,r,rev)=>{const c=w==null?'':rev?(x1<w?'bd':x1<r?'wn':'ok'):cls(x1,w,r);return '<tr><td>'+n+'</td><td>'+x0.toFixed(d)+'</td><td class="'+c+'"><b>'+x1.toFixed(d)+'</b> '+u+'</td></tr>';};
+  let h='<p>'+(o.ms?'You were away for <b>'+fmtDur(o.ms)+'</b>. ':'')+(R.capped?'Only the first '+OFF.MAXD+' days could be calculated. ':'')+'Here is what happened in your aquarium.</p>';
+  h+='<h3>Water</h3><table><tr><th></th><th>when you left</th><th>now</th></tr>'
+    +row('Ammonia (total)',W0.nh,W1.nh,'mg/L',2,.12,.6)+row('NH\u2083 (toxic)',W0.nh3,W1.nh3,'mg/L',3,.02,.05)+row('Nitrite',W0.no2,W1.no2,'mg/L',2,.33,3.3)+row('Nitrate',W0.no3,W1.no3,'mg/L',1,50,100)+row('Phosphate',W0.po4,W1.po4,'mg/L',2,.5,1.5)
+    +row('pH',W0.ph,W1.ph,'',2)+row('KH',W0.kh,W1.kh,'dKH',1,2,3,true)+row('Oxygen',W0.o2,W1.o2,'mg/L',1,4,6,true)+row('Temperature',W0.temp,W1.temp,'\u00b0C',1)
+    +row('Green water',W0.green,W1.green,'%',0,20,50)+row('Bacterial cloud',W0.white,W1.white,'%',0,15,40)+'</table>';
+  const ev=[];
+  if(pk.nh3>.02)ev.push('Toxic NH\u2083 peaked at '+pk.nh3.toFixed(3)+' mg/L.');
+  if(pk.no2>.33)ev.push('Nitrite peaked at '+pk.no2.toFixed(2)+' mg/L.');
+  if(pk.o2<5)ev.push('Oxygen dropped to '+pk.o2.toFixed(1)+' mg/L (at night, plants and algae use it).');
+  if(pk.tmax-pk.tmin>2)ev.push('The water temperature moved between '+pk.tmin.toFixed(1)+' and '+pk.tmax.toFixed(1)+' \u00b0C.');
+  if(ev.length)h+='<ul>'+ev.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+  // animals
+  const G={};for(const s of b.an){const q=G[s.sp]=G[s.sp]||{n:0,r0:0,h0:0,al:0,r1:0,h1:0};q.n++;q.r0+=s.res;q.h0+=s.health;if(FAUNA.includes(s.a)){q.al++;q.r1+=s.a.res;q.h1+=s.a.health;}}
+  const keys=Object.keys(G);
+  if(keys.length||R.deaths.length){h+='<h3>Animals</h3><ul>';
+    for(const k of keys){const q=G[k],S=SPECIES[k];
+      if(q.al)h+='<li><b>'+esc(S.name)+'</b> \u00d7'+q.al+': food reserve '+pc(q.r0/q.n)+ar+pc(q.r1/q.al)+' ('+hungerWord(q.r1/q.al)+'), health '+pc(q.h0/q.n)+ar+pc(q.h1/q.al)+'</li>';}
+    for(const d of R.deaths)h+='<li class="bd"><b>'+esc(d.name)+'</b> '+esc(d.why)+' about '+fmtDur(Math.max(0,(d.day-b.day)*864e5))+' after you left. The body is still in the tank.</li>';
+    h+='</ul>';}
+  // plants
+  let s0=0,s1=0,n=0,h0=0,h1=0;for(const [id,v] of b.sz){const r=PLN.get(id);if(!r)continue;n++;s0+=v;s1+=Math.min(1,r.sz/SP[r.key].mx);h0+=b.hl.get(id);h1+=r.h==null?1:r.h;}
+  const sx={};for(const r of PLN.values())if(r.sx)sx[r.sx]=(sx[r.sx]||0)+1;
+  if(n||R.newPlants||R.diedP||b.fl||floaters.length){h+='<h3>Plants</h3><ul>';
+    if(n)h+='<li>Average size '+pc(s0/n)+ar+pc(s1/n)+' of full-grown, health '+pc(h0/n)+ar+pc(h1/n)+'.</li>';
+    if(R.newPlants)h+='<li>'+R.newPlants+' new plant'+(R.newPlants>1?'s':'')+' grew from runners, side shoots or cuttings.</li>';
+    if(b.fl||floaters.length)h+='<li>Floating plants: '+b.fl+ar+floaters.length+'.</li>';
+    if(R.diedP)h+='<li class="bd">'+R.diedP+' plant'+(R.diedP>1?'s':'')+' rotted away.</li>';
+    const sxs=Object.entries(sx);if(sxs.length)h+='<li class="wn">Struggling: '+sxs.map(([k,v])=>v+'\u00d7 '+k).join(', ')+'.</li>';
+    h+='</ul>';}
+  // algae
+  const A0=b.alg,A1=a.alg;
+  h+='<h3>Algae</h3><ul><li>Film and spots on the glass: '+A0.glass.toFixed(1)+'%'+ar+A1.glass.toFixed(1)+'% covered.</li><li>Hair algae: '+A0.hair+' strands'+ar+A1.hair+' strands ('+A1.hairLen.toFixed(0)+' cm in total).</li><li>Dust on the leaves: '+A0.dust.toFixed(0)+'%'+ar+A1.dust.toFixed(0)+'%.</li></ul>';
+  // advice
+  const tip=[];
+  if(R.deaths.length)tip.push('Remove the dead bodies and do a water change.');
+  if(W1.nh3>=.05||W1.no2>=1)tip.push('Do a big water change now: ammonia or nitrite is toxic.');
+  else if(W1.no3>=50)tip.push('Nitrate is high: a water change is due.');
+  if(G&&Object.values(G).some(q=>q.al&&q.r1/q.al<.55))tip.push('Your animals are hungry: feed them.');
+  if(A1.hair>A0.hair+10||A1.glass>A0.glass+10)tip.push('Algae are spreading: check light hours, nutrients and the number of plants.');
+  if(tip.length)h+='<h3>To do</h3><ul>'+tip.map(x=>'<li>'+x+'</li>').join('')+'</ul>';
+  if(o.both)h+='<p style="margin-top:12px"><b>Accept</b> keeps everything as it is now and the tank continues from this moment. <b>Go back</b> restores the tank exactly as you left it (the time away is skipped).</p>';
+  return h;
+}
+function offShow(R,o){return new Promise(ok=>{
+  $('offT').textContent=o.title||'Welcome back!';$('offBody').innerHTML=offReport(R,o);
+  const bt=$('offBtn');bt.innerHTML='';
+  const mk=(t,c,v)=>{const e=document.createElement('button');e.textContent=t;if(c)e.className=c;e.onclick=()=>{$('offWin').hidden=true;ok(v);};bt.appendChild(e);};
+  if(o.both){mk('Go back to how I left it','',false);mk('Accept: continue from now','go',true);}else mk('Continue','go',true);
+  $('offWin').hidden=false;
+});}
+// called after a saved tank was opened: work out what happened in the meantime, show it, and let the person decide
+async function offlineOffer(metaSaved){
+  const L=LASTLOAD;LASTLOAD=null;if(!L)return;
+  const savedAt=L.savedAt||+metaSaved||0,away=Date.now()-savedAt,ran=L.run===null?CY.day>.05:L.run;
+  if(!savedAt||!(away>OFF.SILENT_MS)||!(REAL||ran)){REALT.last=Date.now();return;}   // a paused simulation stays paused; realism mode always runs
+  HOLD=true;let R=null;
+  try{R=await offlineRun(away,savedAt);}catch(e){console.error(e);R=null;}
+  if(!R){HOLD=false;await offRevert(L,'The time away could not be calculated: the tank is as you left it.');return;}
+  let accept=true;
+  if(away>=OFF.DIALOG_MS)accept=await offShow(R,{title:'Welcome back!',ms:away,both:true});
+  HOLD=false;
+  if(accept){simSet(true);idle=0;dirty=true;FL.fdirty=true;stats();REALT.last=Date.now();if(SLOT)saveCurrent();if(away<OFF.DIALOG_MS)msg('While you were away ('+fmtDur(away)+') the tank kept running.');}
+  else await offRevert(L,'Back to how you left it. The time away is skipped.');
+}
+async function offRevert(L,text){await loadTankText(L.text);LASTLOAD=null;REALT.last=Date.now();msg(text);if(SLOT)saveCurrent();}
+
 const clock=new THREE.Clock();
 function loop(){
   requestAnimationFrame(loop);frame++;const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
@@ -3614,7 +3843,7 @@ function loop(){
   if(idle<=20){let mv=0;for(let q=0;q<sub;q++)mv+=step();if(mv>0){idle=0;dirty=true;}else idle++;}
   if(dirty){rebuild();dirty=false;}
   if(frame%15===0)stats();
-  flowFrame(dt,t);cyFrame(dt);foodFrame(dt);if(!CY.on&&frame%30===0)cyDraw();lampUpdate();
+  if(!CATCH){const sdt=realDt(dt);flowFrame(dt,t);cyFrame(sdt);foodFrame(dt);}if(!CY.on&&frame%30===0)cyDraw();lampUpdate();
   bubbles.forEach(b=>{b.position.y+=b.userData.s*dt;if(b.position.y>ny*vs)b.position.y=0;});
   controls.update();renderer.render(scene,cam);
 }
