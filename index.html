@@ -75,7 +75,7 @@ label{color:var(--mut);font-size:12px}
  <div id="view"><div id="stats"></div></div>
  <div class="bar" id="mats"><select id="sp"></select><input type="color" id="pcol" value="#a6d438" title="Plant colour"></div>
  <div class="bar" id="hard"><label>Hardscape</label><button data-h="rock">Rock</button><button data-h="log">Log</button><select id="hpre"><option value="boulder">Boulder</option><option value="pebbles">Pebbles</option><option value="dragon">Dragon rock</option><option value="slate">Slate stack</option><option value="spire">Spire</option></select><input type="color" id="hcol" value="#5c5f66" title="Hardscape colour"><label>Size</label><input id="hsize" type="range" min="2" max="40" value="12"><label id="hszl">12 cm</label><button id="hshuf">Shuffle</button><button id="hrot">Turn</button><button id="htilt">Tilt</button><button id="hroll">Roll</button><label>Depth</label><button id="dDn" title="Sink deeper (-)">−</button><button id="dUp" title="Raise (+)">+</button><label id="dep"></label></div>
- <div class="bar" id="water"><label>Filter</label><button id="wOut" title="Intake: water is sucked in">Inlet</button><button id="wIn" title="Return: water is pushed out">Outlet</button><button id="wAim" title="Direction of the next outlet">Aim: auto</button><label>Height</label><input id="wh" type="range" min="0" max="36" value="26"><label id="whl"></label><label><input type="checkbox" id="wsnap" checked>Wall</label><label>Flow</label><input id="wq" type="range" min="100" max="1500" step="50" value="600"><label id="wql">600 L/h</label><button id="wOn" class="on">Flow: on</button><button id="wShow" class="on">Tracers</button><label>dead</label><span style="display:inline-block;width:56px;height:8px;border-radius:4px;background:linear-gradient(90deg,#070d3a,#1a6fe0 15%,#a8f2ff)"></span><label>fast</label><button id="wUndo">Undo</button><button id="wClr">Clear</button></div>
+ <div class="bar" id="water"><label>Filter</label><button id="wHob" title="Hang-on-back filter: hooks over the rim and spills the water back at the surface">HOB</button><button id="wCan" title="Canister filter: stands next to the tank, with hoses to an intake pipe and a lily pipe or spray bar">Canister</button><button id="wInt" title="Internal filter: a sponge with a motor head, stuck on the glass">Internal</button><select id="wOutS" title="Outlet for canister and internal filters"><option value="lily">Lily pipe</option><option value="bar">Spray bar</option></select><label title="Nozzle height of an internal filter">Height</label><input id="wh" type="range" min="0" max="36" value="26"><label id="whl"></label><button id="wList" title="All filters: flow rate, on/off, remove">Filters…</button><button id="wOn" class="on">Flow: on</button><button id="wShow" class="on">Tracers</button><label>dead</label><span style="display:inline-block;width:56px;height:8px;border-radius:4px;background:linear-gradient(90deg,#070d3a,#1a6fe0 15%,#a8f2ff)"></span><label>fast</label><button id="wUndo">Undo</button><button id="wClr">Clear</button></div>
  <div class="bar">
   <button id="bOrbit">Orbit</button><button id="bPaint" class="on">Paint</button><button id="bSmooth">Smooth</button><button id="bErase">Erase</button><select id="efil" title="What Erase removes"><option value="obj">One object (tap)</option><option value="plant">Plants only</option><option value="soil">Sand/gravel only</option><option value="hard">Hardscape only</option><option value="fauna">Animals only</option><option value="all">Everything</option></select>
   <label>Brush</label><input id="brush" type="range" min="1" max="10" value="3">
@@ -485,7 +485,7 @@ async function serializeTank(){                 // the whole tank as one JSON st
     for(let i=0;i<n;i++){const t=g[i];if(!t)continue;buf[i]=t;buf[n+i]=v[i];buf[10*n+i]=sk[i];if(t>=3){const k=cc[i],o=2*n+i*4,j=oid[i],p=6*n+i*4;buf[o]=k>>>24;buf[o+1]=(k>>>16)&255;buf[o+2]=(k>>>8)&255;buf[o+3]=k&255;buf[p]=j>>>24;buf[p+1]=(j>>>16)&255;buf[p+2]=(j>>>8)&255;buf[p+3]=j&255;}}
     let gz=false,data=buf;
     if(typeof CompressionStream!=='undefined'){data=await pipe(buf,CompressionStream,'gzip');gz=true;}
-    const out=JSON.stringify({app:'aquarium-sandbox',ver:SAVE_VER,gv:APP_VER,tr:FL.show?1:0,vs,reqVs,nx,ny,nz,gz,air,savedAt:Date.now(),real:REAL?1:0,run:CY.on?1:0,cy:{spd:CY.spd,M1:CY.M1,M2:CY.M2,M3:CY.M3,D:CY.D,F:CY.F,B1:CY.B1,B2:CY.B2,M4:CY.M4,kh:CY.kh,gh:CY.gh,co2:CY.co2,o2:CY.o2,lt:LT,R:CY.R,A:CY.A,X:CY.X,day:CY.day,T:CY.T,G:CY.G,H:CY.H,Bf:CY.Bf,Oc:CY.Oc,Wres:CY.Wres,Wv:CY.Wv,tapT:CY.tapT,tapRO:CY.tapRO,temp:CY.temp,heat:CY.heat,set:CY.set,room:CY.room},pl:[...PLN.values()].map(r=>[r.id,r.key,r.bx,r.by,r.bz,r.seed,r.vb,r.sz,r.S.c,r.S.tip,r.S.rc,r.h,r.st?[r.st.l,r.st.n,r.st.p,r.st.h,r.st.rot]:null,r.rz||[],r.ns||1,r.nsT||0,r.alg||0]),fl:floaters.map(f=>[f.x,f.z,f.ph,f.cells,f.key||null,f.S?f.S.c:0,f.S?f.S.rc:0,f.seed||0,f.vb||0,f.sz||1,f.h==null?1:f.h,f.st?[f.st.l,f.st.n,f.st.p,f.st.h,f.st.rot]:null]),flow:{q:FL.q,ins:FL.ins.map(s=>[...s.w,...s.d]),outs:FL.outs.map(s=>s.w)},cam:cam.position.toArray(),tgt:controls.target.toArray(),alg:algSave(),fa:faunaSave(),co:corpseSave(),data:b64(data)});
+    const out=JSON.stringify({app:'aquarium-sandbox',ver:SAVE_VER,gv:APP_VER,tr:FL.show?1:0,vs,reqVs,nx,ny,nz,gz,air,savedAt:Date.now(),real:REAL?1:0,run:CY.on?1:0,cy:{spd:CY.spd,M1:CY.M1,M2:CY.M2,M3:CY.M3,D:CY.D,F:CY.F,B1:CY.B1,B2:CY.B2,M4:CY.M4,kh:CY.kh,gh:CY.gh,co2:CY.co2,o2:CY.o2,lt:LT,R:CY.R,A:CY.A,X:CY.X,day:CY.day,T:CY.T,G:CY.G,H:CY.H,Bf:CY.Bf,Oc:CY.Oc,Wres:CY.Wres,Wv:CY.Wv,tapT:CY.tapT,tapRO:CY.tapRO,temp:CY.temp,heat:CY.heat,set:CY.set,room:CY.room},pl:[...PLN.values()].map(r=>[r.id,r.key,r.bx,r.by,r.bz,r.seed,r.vb,r.sz,r.S.c,r.S.tip,r.S.rc,r.h,r.st?[r.st.l,r.st.n,r.st.p,r.st.h,r.st.rot]:null,r.rz||[],r.ns||1,r.nsT||0,r.alg||0]),fl:floaters.map(f=>[f.x,f.z,f.ph,f.cells,f.key||null,f.S?f.S.c:0,f.S?f.S.rc:0,f.seed||0,f.vb||0,f.sz||1,f.h==null?1:f.h,f.st?[f.st.l,f.st.n,f.st.p,f.st.h,f.st.rot]:null]),flow:fuSave(),cam:cam.position.toArray(),tgt:controls.target.toArray(),alg:algSave(),fa:faunaSave(),co:corpseSave(),data:b64(data)});
     return out;
 }
 async function exportTank(){
@@ -512,7 +512,7 @@ async function loadTankText(text){              // returns true when loaded, 'ea
     reqVs=o.reqVs||o.vs;idle=0;dirty=true;air=!!o.air;setBubbles();FL.show=o.tr===1;$('wShow').classList.toggle('on',FL.show);
     floaters=(o.fl||[]).map(f=>{const e={x:f[0],z:f[1],ph:f[2],vx:0,vz:0,cells:f[3],alive:true};if(f[4]&&SP[f[4]])Object.assign(e,{key:f[4],S:{...SP[f[4]],c:f[5],rc:f[6]},seed:f[7],vb:f[8],sz:f[9],rs:0,vol:f[3].length*vs**3,t:0,bud:1,att:null,ox:0,oz:0,h:f[10]==null?1:f[10],st:f[11]?{l:f[11][0],n:f[11][1],p:f[11][2],h:f[11][3],rot:f[11][4]}:{l:0,n:0,p:0,h:0,rot:0}});return e;});FL.fdirty=true;if(o.cy)Object.assign(CY,o.cy,{hist:[]});floaters.forEach(f=>{f.t=CY.day;});algLoad(o.alg);faunaLoad(o.fa);corpseLoad(o.co);
     PLN=new Map();(o.pl||[]).forEach(a=>{const ob=objs.get(a[0]);if(!ob||!SP[a[1]])return;PLN.set(a[0],{id:a[0],key:a[1],f:SP[a[1]].f,S:{...SP[a[1]],c:a[8],tip:a[9],rc:a[10]},bx:a[2],by:a[3],bz:a[4],seed:a[5],vb:a[6],sz:a[7],rs:a[7],vol:ob.idx.length*vs**3,hgt:(ob.b[1]-ob.a[1]+1)*vs,h:a[11]==null?1:a[11],st:a[12]?{l:a[12][0],n:a[12][1],p:a[12][2],h:a[12][3],rot:a[12][4]}:undefined,rz:a[13]||[],ns:a[14]||1,nsT:a[15]||0,alg:a[16]||0,t:CY.day,f_:0,lim:''});});if(o.cy&&o.cy.lt){Object.assign(LT,o.cy.lt);lampBuild();}
-    if(o.flow){FL.q=o.flow.q||600;$('wq').value=FL.q;$('wql').textContent=FL.q+' L/h';o.flow.ins.forEach(s=>addFlowW('in',s.slice(0,3),s.slice(3)));o.flow.outs.forEach(s=>addFlowW('out',s));}
+    if(o.flow)fuLoadAll(o.flow);
     if(o.cam&&o.tgt){cam.position.fromArray(o.cam);controls.target.fromArray(o.tgt);controls.update();}
     $('L').value=Math.round(nx*vs);$('W').value=Math.round(nz*vs);$('H').value=Math.round(ny*vs);
     setReal(!!o.real);simSet(o.run===undefined?false:!!o.run);LASTLOAD={text,savedAt:+o.savedAt||0,run:o.run===undefined?null:!!o.run};mode='orbit';sync();msg('Loaded');return true;                                     // an opened tank starts in Orbit (a new tank still starts in Paint)
@@ -521,7 +521,7 @@ async function loadTankText(text){              // returns true when loaded, 'ea
 $('exp').onclick=exportTank;$('imp').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];if(f)importTank(f);e.target.value='';};
 // ===== saving: several aquariums kept in the browser (IndexedDB), autosave, thumbnails =====
-const APP_VER='0.2.0',SAVE_VER=2;                // SAVE_VER goes up when the file format changes
+const APP_VER='0.6.0',SAVE_VER=2;                // SAVE_VER goes up when the file format changes
 let DB=null,SLOT=null,LASTTHUMB=null,slotBusy=false,lastSaveEnd=0,lastSaveMs=0;   // SLOT: the aquarium that is open {id,name,created}; null = nothing is autosaved
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const newId=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10);
@@ -631,17 +631,16 @@ dbOpen().then(ok=>{if(ok)dbAll('meta').then(l=>{if(l.length)slotsOpen();});else 
 // ===== water flow: coarse stable-fluids grid (inlet jets, outlet suction, obstacles from the voxels) =====
 const FL={on:true,show:true,q:600,aim:0,ins:[],outs:[],outSet:new Set(),stale:true,t0:0,fdirty:false,grp:null};
 const AIM=[['auto',null],['+X',[1,0,0]],['+Z',[0,0,1]],['−X',[-1,0,0]],['−Z',[0,0,-1]],['up',[0,1,0]],['down',[0,-1,0]]];
-let fkind='in',capt=null,floaters=[],fmesh=null;
+let fkind='hob',capt=null,floaters=[],fmesh=null;
 function flowInit(){
   const X=nx*vs,Y=ny*vs,Z=nz*vs;let fs=1;
   while(Math.ceil(X/fs)*Math.ceil(Y/fs)*Math.ceil(Z/fs)>40000)fs+=.5;
-  Object.assign(FL,{fs,fx:Math.ceil(X/fs),fy:Math.ceil(Y/fs),fz:Math.ceil(Z/fs),ins:[],outs:[],outSet:new Set(),stale:true,T:500,hist:[]});
+  Object.assign(FL,{fs,fx:Math.ceil(X/fs),fy:Math.ceil(Y/fs),fz:Math.ceil(Z/fs),ins:[],outs:[],outSet:new Set(),stale:true,T:500,hist:[],q:0,bio:0,agit:0,vmax:1});
   const N=FL.N=FL.fx*FL.fy*FL.fz;
   ['ux','uy','uz','a','b','c','p','dv'].forEach(k=>FL[k]=new Float32Array(N));
   FL.solid=new Uint8Array(N);
   FL.grp=new THREE.Group();tank.add(FL.grp);
-  const gm=c=>new THREE.MeshBasicMaterial({color:c,transparent:true,opacity:.5,depthWrite:false});
-  FL.gh=[new THREE.Mesh(new THREE.ConeGeometry(1.3,3.5,10),gm(0x3aa0ff)),new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,2.6,12),gm(0xe0484a))];FL.gh.forEach(m=>{m.visible=false;FL.grp.add(m);});
+  FL.ghU=null;FL.rip=null;FL.mv=null;FU=[];
   FL.pp=new Float32Array(FL.T*3);FL.age=new Float32Array(FL.T).fill(1e9);FL.life=new Float32Array(FL.T);FL.cc=new Float32Array(FL.T*3).fill(.5);
   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(FL.pp,3));geo.setAttribute('color',new THREE.BufferAttribute(FL.cc,3));
   FL.pts=new THREE.Points(geo,new THREE.PointsMaterial({vertexColors:true,size:Math.max(.3,Math.min(.9,X/60)),transparent:true,opacity:.9,depthWrite:false}));
@@ -667,19 +666,19 @@ function flowAt(x,y,z){const f=FL.fs,cx=x/f-.5,cy=y/f-.5,cz=z/f-.5;FV[0]=ftri(FL
 function cellOf(x,y,z){const f=FL.fs,q=(v,n)=>Math.min(n-1,Math.max(0,Math.floor(v/f)));return (q(y,FL.fy)*FL.fz+q(z,FL.fz))*FL.fx+q(x,FL.fx);}
 function flowStep(dt){
   const {fx,fy,fz,solid,ux,uy,uz,a,b,c,p,dv,fs}=FL,sl=fx*fz,nIn=FL.ins.length,both=nIn&&FL.outs.length;
-  const v0=FL.q*1000/3600/(nIn*fs*fs),lim=v0*1.5+1,k=dt/fs;FL.v0=v0;
+  const v0=FL.vmax||1,lim=v0*1.5+1,k=dt/fs;
   a.set(ux);b.set(uy);c.set(uz);
   for(let y=0;y<fy;y++)for(let z=0;z<fz;z++)for(let x=0;x<fx;x++){ // advect
     const i=(y*fz+z)*fx+x;if(solid[i]){ux[i]=uy[i]=uz[i]=0;continue;}
     const px=x-k*a[i],py=y-k*b[i],pz=z-k*c[i];
     ux[i]=ftri(a,px,py,pz)*.995;uy[i]=ftri(b,px,py,pz)*.995;uz[i]=ftri(c,px,py,pz)*.995;
   }
-  const force=()=>{for(const s of FL.ins){ux[s.i]=s.d[0]*v0;uy[s.i]=s.d[1]*v0;uz[s.i]=s.d[2]*v0;}};force();
+  const force=()=>{for(const s of FL.ins){ux[s.i]=s.d[0]*s.v;uy[s.i]=s.d[1]*s.v;uz[s.i]=s.d[2]*s.v;}};force();
   for(let y=0;y<fy;y++)for(let z=0;z<fz;z++)for(let x=0;x<fx;x++){ // divergence
     const i=(y*fz+z)*fx+x;if(solid[i]){dv[i]=0;continue;}
     dv[i]=((x<fx-1&&!solid[i+1]?ux[i+1]:0)-(x>0&&!solid[i-1]?ux[i-1]:0)+(y<fy-1&&!solid[i+sl]?uy[i+sl]:0)-(y>0&&!solid[i-sl]?uy[i-sl]:0)+(z<fz-1&&!solid[i+fx]?uz[i+fx]:0)-(z>0&&!solid[i-fx]?uz[i-fx]:0))/(2*fs);
   }
-  if(both){const sin=v0/fs,sout=-nIn*sin/FL.outs.length;for(const s of FL.ins)dv[s.i]-=sin;for(const s of FL.outs)dv[s.i]-=sout;}
+  if(both){for(const s of FL.ins)dv[s.i]-=s.src;for(const s of FL.outs)dv[s.i]+=s.snk;}
   for(let it=0;it<20;it++)for(let y=0;y<fy;y++)for(let z=0;z<fz;z++)for(let x=0;x<fx;x++){ // pressure
     const i=(y*fz+z)*fx+x;if(solid[i])continue;let s=0,n=0;
     if(x>0&&!solid[i-1]){s+=p[i-1];n++;}if(x<fx-1&&!solid[i+1]){s+=p[i+1];n++;}
@@ -715,27 +714,10 @@ function tracers(dt){
   }
   FL.pts.geometry.attributes.position.needsUpdate=true;FL.pts.geometry.attributes.color.needsUpdate=true;
 }
-function addFlowW(kind,w,d){
-  const f=FL.fs,q=(v,n)=>Math.min(n-1,Math.max(0,Math.floor(v/f))),i=(q(w[1],FL.fy)*FL.fz+q(w[2],FL.fz))*FL.fx+q(w[0],FL.fx);
-  FL.solid[i]=0;const s={i,w,d};(FL.hist=FL.hist||[]).push(s);
-  const mk=kind==='in'?new THREE.Mesh(new THREE.ConeGeometry(1.3,3.5,10),new THREE.MeshLambertMaterial({color:0x3aa0ff})):new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,2.6,12),new THREE.MeshLambertMaterial({color:0xe0484a}));
-  mk.position.set(w[0],w[1],w[2]);
-  if(kind==='in')mk.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(...d));
-  FL.grp.add(mk);s.mk=mk;(kind==='in'?FL.ins:FL.outs).push(s);FL.outSet=new Set(FL.outs.map(o=>o.i));
-}
-function flowClear(){
-  [...FL.ins,...FL.outs].forEach(s=>FL.grp.remove(s.mk));FL.ins=[];FL.outs=[];FL.outSet=new Set();FL.hist=[];
-  ['ux','uy','uz','p'].forEach(k=>FL[k].fill(0));FL.pts.visible=false;
-}
 function setOn(on){FL.on=on;$('wOn').textContent='Flow: '+(on?'on':'off');$('wOn').classList.toggle('on',on);}
-function placeFlow(){
-  const h=cast();if(!h)return;const sp=flowSpot(h),w=sp.w;let d=sp.d;
-  if(!d){const X=nx*vs,Z=nz*vs,m=Math.min(w[0],X-w[0],w[2],Z-w[2]);d=m===w[0]?[1,0,0]:m===X-w[0]?[-1,0,0]:m===w[2]?[0,0,1]:[0,0,-1];}
-  addFlowW(fkind,w,d);setOn(true);
-}
 function flowFrame(dt,t){
   const run=FL.on&&FL.ins.length>0;if(mv.obj&&!down)mvCancel();curUpdate();if(mode!=='move'&&mode!=='info'&&mode!=='prune'&&mv.box){mv.box.visible=false;plInfoShow(null);}if(mode==='info')infoHover();if(mode==='prune')pruneHover();else pruneHide();
-  SW.uT.value=t;SW.uA.value=run?.007:.014;if(run)FL.pfT=60;if(FL.pfT>0){FL.pfT--;if(frame%3===0)plantFlow(run);}if(mode!=='flow'&&FL.gh)FL.gh.forEach(m=>m.visible=false);
+  SW.uT.value=t;SW.uA.value=run?.007:.014;if(run)FL.pfT=60;if(FL.pfT>0){FL.pfT--;if(frame%3===0)plantFlow(run);}if(mode!=='flow'&&FL.ghU)FL.ghU.g.visible=false;fuAnimate(t);
   if(FL.stale&&FL.ins.length&&performance.now()-FL.t0>400)flowMask();
   if(run)flowStep(.1);
   FL.pts.visible=run&&FL.show;if(FL.pts.visible)tracers(dt);
@@ -783,35 +765,420 @@ function floaterErase(one){ // remove floating plants near the pointer
   if(best<0)return false;
   floaters.forEach((f,i)=>{if(one?i===best:f.kill)f.alive=false;});floaters=one?floaters.filter((f,i)=>i!==best):floaters.filter(f=>!f.kill);FL.fdirty=true;return true;
 }
-$('wIn').onclick=()=>{fkind='in';mode='flow';sync();};$('wOut').onclick=()=>{fkind='out';mode='flow';sync();};
-$('wAim').onclick=()=>{FL.aim=(FL.aim+1)%AIM.length;$('wAim').textContent='Aim: '+AIM[FL.aim][0];};
-$('wq').oninput=e=>{FL.q=+e.target.value;$('wql').textContent=FL.q+' L/h';};
+// ===== filter units: HOB, canister and internal filter, with media =====
+// Each unit is a 3D model plus its jets (water pushed out) and intakes (water sucked in). They feed the same flow solver as before.
+// Placed on a wall: the unit's local frame has +z pointing into the tank, +y up, x along the glass. Everything is in cm.
+const FT={
+  hob:{name:'HOB filter',q:[150,700,350],slots:3,vol:.3,lab:'Slot'},
+  can:{name:'Canister filter',q:[400,2000,900],slots:4,vol:1,lab:'Basket'},
+  int:{name:'Internal filter',q:[100,600,300],slots:0,vol:.5,lab:'Sponge'},
+  leg:{name:'Custom filter (old save)',q:[100,2000,600],slots:0,vol:0,lab:''}
+};
+// Media. eC: share of the debris that one litre catches per pass, eF: the same for free-floating algae cells (tiny: foam and wool do not stop single cells),
+// bio: bacteria capacity per litre (the same units as the tank's own capacity), cap: mg of debris a litre holds before it is clogged,
+// ch: share of a pool that one litre removes per pass, cs: mg a litre of chemical media can take up before it is used up.
+const MEDIA={
+  none:{n:'Empty',cat:'-',col:0x2a2f36,eC:0,eF:0,bio:0,cap:0,d:'Nothing in this place. The water just flows through.'},
+  sponge_c:{n:'Coarse sponge',cat:'m',col:0x3f6b4a,eC:.20,eF:.0004,bio:60,cap:4000,d:'Open-pored foam. Catches the large particles first, stays free-flowing for weeks and carries a fair number of bacteria. Rinse it in tank water now and then.'},
+  sponge_f:{n:'Fine sponge',cat:'m',col:0x8a9a45,eC:.30,eF:.0008,bio:80,cap:2500,d:'Tighter foam that catches finer mulm, but clogs faster. Put it after the coarse sponge.'},
+  floss:{n:'Filter floss',cat:'m',col:0xeeeee6,eC:.50,eF:.0020,bio:8,cap:1500,d:'Wool that polishes the water and strains a few free-floating algae cells too. Clogs quickly: replace it rather than rinsing it.'},
+  ring:{n:'Ceramic rings',cat:'b',col:0xc8996b,eC:.05,eF:0,bio:220,cap:1200,d:'Porous ceramic tubes with a huge inner surface for nitrifying bacteria. Put them after the mechanical layers, or they clog.'},
+  ball:{n:'Ceramic balls',cat:'b',col:0xb07a4c,eC:.04,eF:0,bio:150,cap:1000,d:'Porous ceramic balls: a good home for bacteria, with a little less surface than rings.'},
+  plastic:{n:'Plastic bio media',cat:'b',col:0x4a82b8,eC:.02,eF:0,bio:60,cap:600,d:'Bio-balls or K1-type media. Little surface, but they never clog.'},
+  carbon:{n:'Activated carbon',cat:'c',col:0x1b1f25,eC:.03,eF:0,bio:15,cap:2500,ch:{T:.015,Oc:.010},cs:2500,d:'Adsorbs tannins (brown water) and dissolved organics. It fills up within weeks and then does nothing: replace it.'},
+  purigen:{n:'Purigen',cat:'c',col:0xf1efe4,eC:0,eF:0,bio:0,cap:0,ch:{Oc:.030,T:.004,M1:.004,M2:.003,M3:.0008},cs:900,regen:true,d:'Polymer beads that take up dissolved organic waste and some ammonia, nitrite and nitrate, and polish the water. They darken as they fill up; Regenerate (a bleach soak) makes them like new again.'}
+};
+const MCAT={m:'Mechanical',b:'Biological',c:'Chemical'};
+function fuDefaultL(t){
+  const mk=(ids,vol)=>ids.map(id=>({id,vol,m:0,s:0}));
+  if(t==='hob')return mk(['sponge_c','ring','carbon'],FT.hob.vol);
+  if(t==='can')return mk(['sponge_c','ring','ring','floss'],FT.can.vol);
+  if(t==='int')return mk(['sponge_c'],FT.int.vol);
+  return [];
+}
+const fuClog=l=>{const M=MEDIA[l.id];return M&&M.cap>0?Math.min(1,l.m/(M.cap*l.vol)):0;};
+const fuSat=l=>{const M=MEDIA[l.id];return M&&M.cs?Math.min(1,l.s/(M.cs*l.vol)):0;};
+function fuLayerE(l,k){                                      // share of a pool this layer takes per pass
+  const M=MEDIA[l.id];if(!M)return 0;
+  if(k==='eC'||k==='eF')return Math.min(.95,(M[k]||0)*l.vol)*(1-.7*fuClog(l)**2);
+  return Math.min(.95,((M.ch&&M.ch[k])||0)*l.vol)*(1-fuSat(l));
+}
+function fuPass(u,k){let r=1;for(const l of u.L)r*=1-fuLayerE(l,k);return 1-r;}
+function fuFlowFactor(u){return Math.max(.08,u.L.reduce((f,l)=>f*(1-.85*fuClog(l)**2),1));}
+function fuLayerK(u,l){const M=MEDIA[l.id];if(!M)return 0;const vol=u.L.reduce((s,x)=>s+x.vol,0)||1,fq=Math.min(1,(u.qe||u.q)/(vol*40));return M.bio*l.vol*(1-.5*fuClog(l))*fq;}
+function fuBioK(u){return u.t==='leg'?u.q*.2:u.L.reduce((s,l)=>s+fuLayerK(u,l),0);}
+function fuBactLoss(u,l,frac){                               // bacteria that lived on media that is rinsed hard or thrown away die with it
+  const k=fuLayerK(u,l),K=cyK();if(k<=0||K<=0)return;const f=Math.min(1,k/K)*frac;
+  CY.B1=Math.max(K*5e-4,CY.B1*(1-f));CY.B2=Math.max(K*5e-4,CY.B2*(1-f));
+}
+const fuMat=c=>new THREE.MeshLambertMaterial({color:c});
+const FUM={plastic:0x2f3640,dark:0x1d2126,light:0x4a5564,steel:0xb9c2cc,hose:0x15181c,sponge:0x2b302d};
+let FU=[],fuId=1;
+function fuBox(g,w,h,d,x,y,z,c){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),fuMat(c));m.position.set(x,y,z);g.add(m);return m;}
+function fuCyl(g,r1,r2,h,x,y,z,c,rot){const m=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,18),fuMat(c));m.position.set(x,y,z);if(rot)m.rotation.set(rot[0],rot[1],rot[2]);g.add(m);return m;}
+function fuBall(g,r,x,y,z,c){const m=new THREE.Mesh(new THREE.SphereGeometry(r,14,10),fuMat(c));m.position.set(x,y,z);g.add(m);return m;}
+function fuHose(g,pts,r,c){const cv=new THREE.CatmullRomCurve3(pts.map(p=>new THREE.Vector3(p[0],p[1],p[2])));const m=new THREE.Mesh(new THREE.TubeGeometry(cv,30,r,8,false),fuMat(c));g.add(m);return m;}
+function fuBuild(t,opt){
+  const Y=ny*vs,g=new THREE.Group();let m;
+  if(t==='hob'){
+    fuBox(g,12,15,7,0,Y-.5,-4.9,FUM.plastic);                         // the body hangs on the outside of the glass
+    fuBox(g,12.4,1.2,7.4,0,Y+7.4,-4.9,FUM.light);                      // lid
+    fuBox(g,9.6,.8,10.2,0,Y+.4,-3.3,FUM.plastic);                      // hook over the rim
+    fuBox(g,7,.8,3.6,0,Y-1.2,2.4,FUM.light);                           // spill lip inside the tank
+    fuCyl(g,.9,.9,Y-2.5,3.6,(Y+4.5)/2,1.6,FUM.steel);                  // intake tube
+    fuBox(g,3.4,5,3.4,3.6,6,1.6,FUM.dark);                             // sponge strainer
+    m={J:[{p:[0,Y-1.7,3.6],d:[0,-.12,1],w:1,fall:true}],I:[{p:[3.6,6,1.6]}],ext:[-6.5,6.5]};
+  }else if(t==='can'){
+    fuCyl(g,7.5,7.5,22,0,11,-13,FUM.plastic);                          // the canister stands next to the tank
+    fuCyl(g,7.9,7.9,1.4,0,22.7,-13,FUM.steel);                         // clamp ring
+    fuCyl(g,6.5,7,3.4,0,24.9,-13,FUM.light);                           // motor head
+    const top=Math.max(32,Y+8);
+    fuHose(g,[[-3,26,-13],[-3,top,-10],[-3,Y+4,-2.5],[-3,Y+1.2,1.4]],1,FUM.hose);   // intake hose
+    fuHose(g,[[3,26,-13],[3,top,-10],[3,Y+4,-2.5],[3,Y+1.2,1.4]],1,FUM.hose);       // return hose
+    fuCyl(g,.85,.85,Y-2.3,-3,(Y+4.7)/2,1.5,FUM.steel);                 // intake pipe
+    fuCyl(g,1.25,1.25,5,-3,6,1.5,FUM.dark);                            // strainer
+    if(opt.o==='bar'){
+      const Lb=Math.max(10,Math.min(24,opt.Lw*.45)),n=Math.max(3,Math.round(Lb/4.5)),yb=Y-2.2;
+      fuCyl(g,.8,.8,Y+1.2-yb,3,(Y+1.2+yb)/2,1.5,FUM.steel);            // feed pipe
+      fuBall(g,.95,3,yb,1.5,FUM.steel);
+      fuCyl(g,.75,.75,Lb,3+Lb/2,yb,1.5,FUM.steel,[0,0,-Math.PI/2]);   // spray bar with holes
+      for(let i=0;i<n;i++)fuCyl(g,.28,.28,.3,3+(i+.5)*Lb/n,yb,2.2,FUM.dark,[Math.PI/2,0,0]);
+      fuBall(g,.8,3+Lb,yb,1.5,FUM.steel);
+      const J=[];for(let i=0;i<n;i++)J.push({p:[3+(i+.5)*Lb/n,yb,2.8],d:[0,0,1],w:1});
+      m={J,I:[{p:[-3,6,1.5]}],ext:[-5,3+Lb+1.5]};
+    }else{
+      const yl=Y-5;
+      fuCyl(g,.8,.8,Y+1.2-yl,3,(Y+1.2+yl)/2,1.5,FUM.steel);            // lily pipe
+      fuBall(g,.95,3,yl,1.5,FUM.steel);
+      fuCyl(g,2.2,.9,4,3,yl,3.8,FUM.steel,[Math.PI/2,0,0]);            // the flared trumpet
+      m={J:[{p:[3,yl,6.2],d:[0,.12,1],w:1}],I:[{p:[-3,6,1.5]}],ext:[-5,5.5]};
+    }
+  }else{
+    const hn=Math.min(Y-1.6,Math.max(16,opt.hn||Y*.72));                // height of the nozzle
+    fuBox(g,6.5,5,6.5,0,hn,4.5,FUM.light);                              // motor head
+    fuBox(g,6,12,6,0,hn-8.5,4.5,FUM.sponge);                            // sponge body
+    fuBox(g,2,5,1.6,0,hn,.9,FUM.plastic);                               // bracket to the glass
+    fuCyl(g,1.3,1.3,.5,-2,hn+1,.25,FUM.dark,[Math.PI/2,0,0]);fuCyl(g,1.3,1.3,.5,2,hn+1,.25,FUM.dark,[Math.PI/2,0,0]);   // suction cups
+    if(opt.o==='bar'){                                                  // spray bar attachment: a short stub and a bar along the glass
+      const Lb=Math.max(8,Math.min(18,opt.Lw*.35)),n=Math.max(3,Math.round(Lb/4)),zb=9.9,J=[];
+      fuCyl(g,.7,.7,2.4,0,hn,8.95,FUM.plastic,[Math.PI/2,0,0]);
+      fuCyl(g,.7,.7,Lb,0,hn,zb,FUM.plastic,[0,0,-Math.PI/2]);
+      fuBall(g,.75,-Lb/2,hn,zb,FUM.plastic);fuBall(g,.75,Lb/2,hn,zb,FUM.plastic);
+      for(let i=0;i<n;i++){const x=-Lb/2+(i+.5)*Lb/n;fuCyl(g,.26,.26,.3,x,hn,zb+.65,FUM.dark,[Math.PI/2,0,0]);J.push({p:[x,hn,zb+1.3],d:[0,0,1],w:1});}
+      m={J,I:[{p:[0,hn-8.5,4.5]}],ext:[-Lb/2-1,Lb/2+1]};
+    }else{
+      fuCyl(g,1.2,1,3.5,0,hn,9.5,FUM.plastic,[Math.PI/2,0,0]);          // nozzle
+      m={J:[{p:[0,hn,11.5],d:[0,0,1],w:1}],I:[{p:[0,hn-8.5,4.5]}],ext:[-3.5,3.5]};
+    }
+  }
+  return {t,g,J:m.J,I:m.I,ext:m.ext,o:opt.o,hn:opt.hn};
+}
+function fuPose(u,w,d){                                    // put the unit on a wall and work out where its jets and intakes are in the tank
+  const X=nx*vs,Z=nz*vs,ax=d[2]!==0?0:2,len=ax===0?X:Z;
+  const Zv=new THREE.Vector3(d[0],0,d[2]),Yv=new THREE.Vector3(0,1,0),Xv=new THREE.Vector3().crossVectors(Yv,Zv).normalize();
+  const s=ax===0?Xv.x:Xv.z,lo=s>0?u.ext[0]:-u.ext[1],hi=s>0?u.ext[1]:-u.ext[0];
+  let c=Math.min(len-1-hi,Math.max(1-lo,w[ax]));if(len-1-hi<1-lo)c=len/2;
+  const wc=[w[0],0,w[2]];wc[ax]=c;u.w=wc;u.d=[d[0],0,d[2]];
+  u.g.position.set(wc[0],0,wc[2]);u.g.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(Xv,Yv,Zv));u.g.updateMatrix();
+  const P=p=>new THREE.Vector3(p[0],p[1],p[2]).applyMatrix4(u.g.matrix).toArray();
+  u.Jw=u.J.map(j=>({w:P(j.p),d:new THREE.Vector3(j.d[0],j.d[1],j.d[2]).transformDirection(u.g.matrix).toArray(),wt:j.w||1,fall:!!j.fall}));
+  u.Iw=u.I.map(k=>({w:P(k.p)}));
+}
+function fuDispose(u){u.g.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material)o.material.dispose();});}
+function fuCell(p){const f=FL.fs,q=(v,n)=>Math.min(n-1,Math.max(0,Math.floor(v/f))),i=(q(p[1],FL.fy)*FL.fz+q(p[2],FL.fz))*FL.fx+q(p[0],FL.fx);return i;}
+function fuCollect(){                                       // turn the running units into jets and intakes for the flow solver, and work out bacteria space and surface agitation
+  const f=FL.fs,Y=ny*vs;FL.ins=[];FL.outs=[];FL.rs=[];let q=0,bio=0,ag=0,leg=false;
+  for(const u of FU){
+    u.agit=0;u.qe=u.t==='leg'?u.q:u.q*fuFlowFactor(u);u.qe0=u.qe;if(!u.on)continue;
+    if(u.t==='leg')leg=true;
+    const Q=u.qe*1000/3600,ws=u.Jw.reduce((s,j)=>s+j.wt,0)||1,ff=Math.min(1.3,u.qe/450),nJ=u.Jw.length;
+    for(const j of u.Jw){
+      const Qj=Q*j.wt/ws,s={i:fuCell(j.w),w:j.w,d:j.d,v:Qj/(f*f),src:Qj/(f*f*f),u};FL.solid[s.i]=0;FL.ins.push(s);
+      const a=j.wt/ws*ff*(j.fall?1:Math.exp(-(Y-j.w[1])/2.5))*(j.d[1]<-.5?.4:1);u.agit+=a;
+      const sa=a*Math.sqrt(nJ)*1.6;if(sa>.08)FL.rs.push({x:j.w[0],z:j.w[2],dx:j.d[0],dz:j.d[2],s:Math.min(1.2,sa),hw:j.fall?3.5:1.2,fall:j.fall?1:0});
+    }
+    for(const k of u.Iw){const s={i:fuCell(k.w),w:k.w,snk:Q/u.Iw.length/(f*f*f),u};FL.solid[s.i]=0;FL.outs.push(s);}
+    q+=u.qe;bio+=fuBioK(u);ag+=u.agit;
+  }
+  FL.outSet=new Set(FL.outs.map(o=>o.i));FL.q=q;FL.bio=bio;FL.agit=ag;FL.legacy=leg;FL.vmax=FL.ins.reduce((m,s)=>Math.max(m,s.v),1);FL.v0=FL.vmax;
+  FL.rs.sort((a,b)=>b.s-a.s);
+}
+// what the media do to the water, every simulation step: trap debris (which clogs them and rots inside), strain a few free-floating algae,
+// adsorb tannins, dissolved organics and some nitrogen (and fill up), and house the nitrifying bacteria (that part is in cyK through FL.bio)
+function filterStep(V,dt,tf){
+  let changed=false;
+  for(const u of FU){
+    if(!u.L||!u.L.length)continue;
+    for(const l of u.L)if(l.m>0){const r=l.m*.04*tf*dt;l.m-=r;CY.M1+=r*.05;CY.M4+=r*.01;CY.Oc+=.5*r/V;}   // trapped debris rots slowly (little oxygen in there) and feeds the water again
+    if(!u.on||!FL.on)continue;
+    const turn=u.qe*24/V;                                    // times the tank volume passes through this unit per day
+    const run=(key,scale,mass,take,store)=>{
+      let r=1;const parts=[];
+      for(const l of u.L){const e=fuLayerE(l,key);parts.push(r*e);r*=1-e;}
+      const eP=1-r;if(eP<1e-7)return;
+      const x=mass()*(1-Math.exp(-turn*eP*dt*scale));if(!(x>0))return;
+      take(x);u.L.forEach((l,i)=>{l[store]+=x*parts[i]/eP;});
+    };
+    run('eC',.06,()=>CY.D,x=>{CY.D-=x;},'m');                                         // suspended debris (a small part of the pool is in the water column at any time)
+    run('eF',1,()=>(CY.G||0)*V*30,x=>{CY.G=Math.max(.004,CY.G-x/(V*30));},'m');      // green-water cells
+    run('T',1,()=>CY.T||0,x=>{CY.T-=x;},'s');
+    run('Oc',1,()=>CY.Oc*V,x=>{CY.Oc-=x/V;},'s');
+    run('M1',1,()=>CY.M1,x=>{CY.M1-=x;},'s');run('M2',1,()=>CY.M2,x=>{CY.M2-=x;},'s');run('M3',1,()=>CY.M3,x=>{CY.M3-=x;},'s');
+    if(Math.abs(u.q*fuFlowFactor(u)-u.qe0)>.03*u.q)changed=true;
+  }
+  if(changed){fuCollect();if($('fltWin')&&!$('fltWin').hidden)fuList();}
+}
+// surface agitation: jets that break the surface (and the HOB waterfall) stir the water: more oxygen in, CO2 out
+function filterKex(){return FL.on&&FL.ins.length?1.2+2.5*Math.min(1,FL.agit||0):0;}
+function fuCreate(t,w,d,opt){
+  opt=opt||{};const Lw=(d[2]!==0?nx:nz)*vs;
+  const u=fuBuild(t,{o:opt.o||'lily',hn:opt.hn||0,Lw});u.id=fuId++;u.q=opt.q||FT[t].q[2];u.on=opt.on!==0;
+  u.L=opt.L?opt.L.filter(a=>MEDIA[a[0]]).map(a=>({id:a[0],vol:a[1],m:a[2]||0,s:a[3]||0})):fuDefaultL(t);
+  if(!u.L.length&&FT[t].slots)u.L=fuDefaultL(t);
+  fuPose(u,w,d);FL.grp.add(u.g);FU.push(u);fuCollect();fuList();return u;
+}
+function fuLegacy(ins,outs,q,on){                            // tanks saved before filter units: the loose pipe ends become one custom unit
+  const g=new THREE.Group(),u={t:'leg',g,J:[],I:[],ext:[0,0],legI:ins,legO:outs,o:null,hn:0,w:[0,0,0],d:[0,0,1],id:fuId++,q,on,L:[]};
+  ins.forEach(s=>{const mk=new THREE.Mesh(new THREE.ConeGeometry(1.3,3.5,10),new THREE.MeshLambertMaterial({color:0x3aa0ff}));mk.position.set(s[0],s[1],s[2]);mk.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(s[3],s[4],s[5]));g.add(mk);});
+  outs.forEach(s=>{const mk=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,2.6,12),new THREE.MeshLambertMaterial({color:0xe0484a}));mk.position.set(s[0],s[1],s[2]);g.add(mk);});
+  u.Jw=ins.map(s=>({w:s.slice(0,3),d:s.slice(3,6),wt:1}));u.Iw=outs.map(s=>({w:s.slice(0,3)}));
+  FL.grp.add(g);FU.push(u);fuCollect();fuList();
+}
+function fuRemove(u){
+  if(FL.mv===u){FL.mv=null;fkind=FL.mvKind||fkind;mode='orbit';sync();}
+  FL.grp.remove(u.g);fuDispose(u);FU=FU.filter(x=>x!==u);fuCollect();
+  if(!FU.length){['ux','uy','uz','p'].forEach(k=>FL[k].fill(0));FL.pts.visible=false;}
+  fuList();fedRender();
+}
+function flowClear(){[...FU].forEach(fuRemove);}
+function fuSave(){return {units:FU.map(u=>{const r={t:u.t,w:u.w.map(v=>+v.toFixed(2)),d:u.d,q:u.q,on:u.on?1:0,o:u.o,hn:u.hn,L:u.L.map(l=>[l.id,l.vol,+l.m.toFixed(1),+l.s.toFixed(1)])};if(u.t==='leg'){r.ins=u.legI;r.outs=u.legO;}return r;})};}
+function fuLoadAll(f){
+  if(f.units)f.units.forEach(s=>{if(s.t==='leg')fuLegacy(s.ins||[],s.outs||[],s.q||600,s.on!==0);else if(FT[s.t])fuCreate(s.t,s.w,s.d,s);});
+  else if(f.ins&&f.ins.length)fuLegacy(f.ins,f.outs||[],f.q||600,true);                 // the old format: a list of jets and a list of intakes
+}
+function fuRebuild(u,o,hn){                                 // new nozzle or height: build the model again in the same place
+  const Lw=(u.d[2]!==0?nx:nz)*vs,n=fuBuild(u.t,{o:o!==undefined?o:u.o,hn:hn!==undefined?hn:u.hn,Lw}),old=u.g;
+  FL.grp.remove(old);fuDispose({g:old});
+  u.g=n.g;u.J=n.J;u.I=n.I;u.ext=n.ext;u.o=n.o;u.hn=n.hn;
+  fuPose(u,u.w,u.d);FL.grp.add(u.g);u.g.visible=FL.mv!==u;fuCollect();
+}
+function fuMoveStart(u){                                    // pick a filter up: its model is hidden while a ghost follows the pointer; it keeps running where it was until you click
+  if(!u||u.t==='leg')return;if(FL.mv)fuMoveEnd(false);
+  fedClose();const w=$('fltWin');FL.mv=u;FL.mvOpen=!w.hidden;w.hidden=true;FL.mvKind=fkind;fkind=u.t;
+  u.g.visible=false;mode='flow';sync();msg('Click on the tank where the '+FT[u.t].name.toLowerCase()+' should go. Esc cancels.');
+}
+function fuMoveEnd(ok,sp){
+  const u=FL.mv;if(!u)return;
+  FL.mv=null;fkind=FL.mvKind||fkind;
+  if(ok&&sp){u.w=sp.w;u.d=sp.d;fuRebuild(u);}              // a different wall can have another length, which matters for a spray bar
+  u.g.visible=true;if(FL.ghU)FL.ghU.g.visible=false;
+  mode='orbit';sync();
+  if(FL.mvOpen){$('fltWin').hidden=false;fuList();}
+}
+addEventListener('keydown',e=>{if(e.key==='Escape'&&FL.mv)fuMoveEnd(false);});
+function fuSpot(h){                                         // the wall nearest to the pointer, and the place along it
+  const p=h.prev,X=nx*vs,Z=nz*vs,x=(p[0]+.5)*vs,z=(p[2]+.5)*vs,m=Math.min(x,X-x,z,Z-z);
+  if(m===z)return {w:[x,0,0],d:[0,0,1],Lw:X};if(m===Z-z)return {w:[x,0,Z],d:[0,0,-1],Lw:X};
+  if(m===x)return {w:[0,0,z],d:[1,0,0],Lw:Z};return {w:[X,0,z],d:[-1,0,0],Lw:Z};
+}
+function placeFlow(){
+  const h=cast();if(!h)return;const sp=fuSpot(h);
+  if(FL.mv){fuMoveEnd(true,sp);msg('Moved.');return;}
+  fuCreate(fkind,sp.w,sp.d,{o:$('wOutS').value,hn:+$('wh').value});setOn(true);
+  mode='orbit';sync();msg(FT[fkind].name+' placed. Open "Filters\u2026" to set its flow rate and filter media.');
+}
+function flowGhost(){
+  if(FL.ghU)FL.ghU.g.visible=false;if(mode!=='flow')return;
+  const h=cast();if(!h)return;const sp=fuSpot(h),mv=FL.mv,t=mv?mv.t:fkind,o=mv?mv.o:$('wOutS').value,hn=t==='int'?(mv?mv.hn:+$('wh').value):0,key=[t,o,hn,Math.round(sp.Lw)].join('|');
+  if(!FL.ghU||FL.ghU.key!==key){
+    if(FL.ghU){FL.grp.remove(FL.ghU.g);fuDispose(FL.ghU);}
+    const u=fuBuild(t,{o,hn,Lw:sp.Lw});u.key=key;
+    u.g.traverse(m=>{if(m.material){m.material=m.material.clone();m.material.transparent=true;m.material.opacity=.5;m.material.depthWrite=false;}});
+    FL.grp.add(u.g);FL.ghU=u;
+  }
+  fuPose(FL.ghU,sp.w,sp.d);FL.ghU.g.visible=true;
+}
+// ---- water surface ripples: a shader on a plane at the water line. Crests spread from every jet that breaks the surface (a line for the HOB lip), mostly downstream,
+// fade with distance, and get choppy and foamy close to the source.
+const RIPF=`uniform float uT;uniform vec2 uSize;uniform float uN;uniform vec4 uA[10];uniform vec4 uB[10];varying vec2 vUv;
+void main(){
+  vec2 p=vec2(vUv.x*uSize.x,(1.0-vUv.y)*uSize.y);
+  float crest=0.0;float chop=0.0;float fm=0.0;
+  for(int i=0;i<10;i++){
+    if(float(i)>=uN)break;
+    vec4 a=uA[i];vec4 b=uB[i];
+    float hd=step(0.01,length(a.zw));
+    vec2 d=vec2(1.0,0.0);if(hd>0.5)d=normalize(a.zw);
+    vec2 pr=vec2(-d.y,d.x);
+    vec2 dp=p-a.xy;
+    float s=dot(dp,d);float c=dot(dp,pr);
+    float cc=clamp(c,-b.y,b.y);
+    float r=length(vec2(s,c-cc));
+    float fwd=mix(1.0,smoothstep(-6.0,4.0,s),hd);
+    float reach=5.0+14.0*b.x;
+    float env=exp(-r/reach)*fwd*b.x;
+    float ph=r*1.7-uT*(2.6+1.4*b.x)+0.9*sin(c*0.8+uT*0.6);
+    float w=pow(0.5+0.5*sin(ph),5.0);
+    crest+=w*env;
+    float nr=exp(-r/(2.5+4.0*b.x))*b.x;
+    chop+=nr*(0.5+0.5*sin(dot(p,vec2(7.3,5.1))+uT*6.0)*sin(dot(p,vec2(-5.7,8.9))-uT*5.0));
+    fm+=b.z*exp(-r*0.8)*b.x*smoothstep(0.1,1.0,0.5+0.5*sin(dot(p,vec2(13.0,11.0))+uT*9.0));
+  }
+  float al=clamp(crest*0.6+chop*0.22+fm*0.4,0.0,0.75);
+  gl_FragColor=vec4(0.9,0.96,1.0,al);
+}`;
+function fuRipInit(){
+  const X=nx*vs,Y=ny*vs,Z=nz*vs,V4=()=>Array.from({length:10},()=>new THREE.Vector4());
+  const mat=new THREE.ShaderMaterial({transparent:true,depthWrite:false,side:THREE.DoubleSide,
+    uniforms:{uT:{value:0},uSize:{value:new THREE.Vector2(X,Z)},uN:{value:0},uA:{value:V4()},uB:{value:V4()}},
+    vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',fragmentShader:RIPF});
+  const m=new THREE.Mesh(new THREE.PlaneGeometry(X,Z),mat);m.rotation.x=-Math.PI/2;m.position.set(X/2,Y-.04,Z/2);m.renderOrder=3;m.visible=false;FL.grp.add(m);FL.rip=m;
+}
+function fuAnimate(t){
+  if(FL.mv&&mode!=='flow')fuMoveEnd(false);                  // left the water tab while moving: put it back
+  if(!FL.rip)fuRipInit();
+  const rs=FL.on?(FL.rs||[]):[],n=Math.min(10,rs.length),U=FL.rip.material.uniforms;
+  FL.rip.visible=n>0;if(!n)return;
+  U.uT.value=t;U.uN.value=n;
+  for(let i=0;i<n;i++){const s=rs[i];U.uA.value[i].set(s.x,s.z,s.dx,s.dz);U.uB.value[i].set(s.s,s.hw,s.fall,0);}
+}
+// ---- windows: the Filters list, and the editor for one filter (flow rate, media, cleaning)
+(function(){
+  const css=document.createElement('style');css.textContent=`
+  #fltWin{position:fixed;right:10px;top:96px;z-index:60;width:min(340px,94vw);max-height:70vh;overflow:auto;background:var(--panel);border:1px solid var(--mut);border-radius:12px;padding:10px 12px;box-shadow:0 8px 30px #0008}#fltWin[hidden]{display:none}
+  #fltWin h3,#fedWin h3{margin:0 0 6px;font-size:15px;display:flex;align-items:center}#fltWin h3 button,#fedWin h3 button{margin-left:auto;padding:0 8px}
+  #fltWin .fr{border-top:1px solid #8883;padding:6px 0}#fltWin .fr div{display:flex;align-items:center;gap:6px;margin-top:3px;flex-wrap:wrap}#fltWin .fr input[type=range]{flex:1;min-width:110px}
+  #fltWin p,#fedWin p{margin:4px 0;color:var(--mut);font-size:12px}
+  #fedWin{position:fixed;inset:0;z-index:70;display:flex;align-items:center;justify-content:center;background:rgba(5,15,25,.78)}#fedWin[hidden]{display:none}
+  #fedWin .card{background:var(--panel);border:1px solid var(--mut);border-radius:14px;padding:14px 18px;width:min(720px,96vw);max-height:92vh;overflow:auto;box-shadow:0 10px 40px #000a}
+  #fedWin .fl{display:flex;align-items:center;gap:8px;flex-wrap:wrap}#fedWin .fl input[type=range]{flex:1;min-width:140px}
+  #fedWin .cols{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px}#fedWin .cols>div{flex:1;min-width:240px}
+  #fedWin h4{margin:8px 0 4px;font-size:13px}
+  #fedWin .sl{display:flex;align-items:center;gap:8px;border:1px solid #8886;border-radius:9px;padding:6px 8px;margin:5px 0;background:#8881}#fedWin .sl.ov{outline:2px solid var(--ac)}
+  #fedWin .hd{cursor:grab;user-select:none;font-size:12px;color:var(--mut);min-width:64px}
+  #fedWin .sw{width:34px;height:34px;border-radius:7px;border:1px solid #0006;flex:none}
+  #fedWin .sb{flex:1;min-width:0}#fedWin .sb select{max-width:100%}
+  #fedWin .bar{height:6px;background:#8884;border-radius:3px;overflow:hidden;margin-top:3px}#fedWin .bar i{display:block;height:100%}
+  #fedWin .chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #8886;border-radius:16px;padding:3px 10px 3px 4px;margin:3px 4px 3px 0;cursor:grab;font-size:12px;user-select:none}
+  #fedWin .chip i{width:16px;height:16px;border-radius:50%;border:1px solid #0006;display:inline-block}
+  #fedWin .acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;justify-content:flex-end}
+  #fedWin .bad{color:#ff7a5a}#fedWin .good{color:#5bd68a}`;
+  document.head.appendChild(css);
+  const w=document.createElement('div');w.id='fltWin';w.hidden=true;w.innerHTML='<h3>Filters <button id="fltX" title="Close">\u00d7</button></h3><div id="fltBody"></div><p id="fltFoot"></p>';document.body.appendChild(w);
+  $('fltX').onclick=()=>{w.hidden=true;};
+  $('wList').onclick=()=>{w.hidden=!w.hidden;fuList();};
+  const e=document.createElement('div');e.id='fedWin';e.hidden=true;e.innerHTML='<div class="card"><h3><span id="fedT"></span><button id="fedX" title="Close">\u00d7</button></h3><div id="fedBody"></div></div>';document.body.appendChild(e);
+  $('fedX').onclick=()=>fedClose();
+})();
+function fuFoot(){const f=$('fltFoot');if(f)f.textContent='Total '+Math.round(FL.q)+' L/h \u00b7 '+(FL.q/cyV()).toFixed(1)+'\u00d7 the tank volume per hour \u00b7 surface agitation '+Math.round(Math.min(1,FL.agit||0)*100)+'%';}
+function fuState(u){                                        // short status line
+  if(u.t==='leg')return 'Flow '+u.q+' L/h';
+  const c=u.L.reduce((m,l)=>Math.max(m,fuClog(l)),0);
+  return 'Flow '+Math.round(u.qe)+(u.qe<u.q-1?' of '+u.q:'')+' L/h'+(c>.05?' \u00b7 media up to '+Math.round(c*100)+'% clogged':'');
+}
+function fuList(){
+  const w=$('fltWin');if(!w||w.hidden)return;const b=$('fltBody');b.innerHTML='';
+  if(!FU.length)b.innerHTML='<p>No filter yet. Pick HOB, Canister or Internal in the Filter bar and click on the tank.</p>';
+  for(const u of FU){
+    const T=FT[u.t],r=document.createElement('div');r.className='fr';
+    r.innerHTML='<b>'+T.name+' #'+u.id+(u.t==='can'?' ('+(u.o==='bar'?'spray bar':'lily pipe')+')':u.t==='int'&&u.o==='bar'?' (spray bar)':'')+'</b><div><input type="range" min="'+Math.min(T.q[0],u.q)+'" max="'+Math.max(T.q[1],u.q)+'" step="50" value="'+u.q+'"><span>'+u.q+' L/h</span></div><div><label><input type="checkbox" '+(u.on?'checked':'')+'> running</label><button class="ed">Edit\u2026</button>'+(u.t==='leg'?'':'<button class="mv">Move</button>')+'<button class="rm">Remove</button></div><p class="st"></p>';
+    const sl=r.querySelector('input[type=range]'),sp=r.querySelector('span'),ck=r.querySelector('input[type=checkbox]'),st=r.querySelector('.st');
+    st.textContent=fuState(u);u.stEl=st;
+    sl.oninput=()=>{u.q=+sl.value;sp.textContent=u.q+' L/h';fuCollect();st.textContent=fuState(u);fuFoot();};
+    ck.onchange=()=>{u.on=ck.checked;fuCollect();fuFoot();};
+    r.querySelector('.ed').onclick=()=>fedOpen(u);
+    const mvb=r.querySelector('.mv');if(mvb)mvb.onclick=()=>fuMoveStart(u);
+    r.querySelector('.rm').onclick=()=>fuRemove(u);
+    b.appendChild(r);
+  }
+  fuFoot();
+}
+// ---- the filter editor
+const FED={u:null,timer:0};
+const fuMix=(a,b,t)=>{const r=x=>[(x>>16)&255,(x>>8)&255,x&255],A=r(a),B=r(b),c=A.map((v,i)=>Math.round(v+(B[i]-v)*t));return 'rgb('+c.join(',')+')';};
+function fuSwatch(l){const M=MEDIA[l.id]||MEDIA.none;if(l.id==='purigen')return fuMix(M.col,0x4a3320,fuSat(l));if(l.id==='carbon')return fuMix(M.col,0x3a3f46,fuSat(l)*.6);return fuMix(M.col,0x5a4326,fuClog(l)*.75);}
+function fedOpen(u){FED.u=u;$('fedWin').hidden=false;fedRender();clearInterval(FED.timer);FED.timer=setInterval(fedStatus,1500);}
+function fedClose(){$('fedWin').hidden=true;clearInterval(FED.timer);FED.u=null;}
+function fuSetMedia(u,i,id){const l=u.L[i];if(!l||l.id===id)return;fuBactLoss(u,l,1);u.L[i]={id,vol:l.vol,m:0,s:0};fuCollect();fedRender();fuList();}
+function fuSwap(u,i,j){if(i===j||!u.L[i]||!u.L[j])return;[u.L[i],u.L[j]]=[u.L[j],u.L[i]];fuCollect();fedRender();fuList();}
+function fuRinse(u,idx,tap){                                // flush trapped debris out under the tap or with tank water; bacteria suffer, a lot under the tap (chlorine)
+  let n=0;u.L.forEach((l,i)=>{const M=MEDIA[l.id];if(!M||M.cat==='c'||(idx>=0&&i!==idx))return;
+    fuBactLoss(u,l,tap?.9:.15);l.m*=tap?.08:.2;n++;});
+  fuCollect();fedRender();fuList();
+  msg(n?(tap?'Rinsed under the tap: the debris is gone, but most of the bacteria in it died too.':'Rinsed in tank water: most of the debris is gone and the bacteria mostly survived.'):'Nothing to rinse here.');
+}
+function fedSlot(u,l,i){
+  const M=MEDIA[l.id]||MEDIA.none,T=FT[u.t],opts=['none','sponge_c','sponge_f','floss','ring','ball','plastic','carbon','purigen'];
+  let sel='';let g='';for(const id of opts){const c=MEDIA[id].cat;if(c!==g){if(g)sel+='</optgroup>';g=c;sel+='<optgroup label="'+(MCAT[c]||'Empty')+'">';}sel+='<option value="'+id+'"'+(id===l.id?' selected':'')+'>'+MEDIA[id].n+'</option>';}sel+='</optgroup>';
+  return '<div class="sl" data-i="'+i+'"><div class="hd" draggable="true" title="Drag to change the order">\u2630 '+T.lab+' '+(i+1)+'</div><div class="sw"></div><div class="sb"><select>'+sel+'</select><div class="tx" style="font-size:11px;color:var(--mut)"></div><div class="bar"><i></i></div></div>'
+    +(M.cat==='m'||M.cat==='b'?'<button class="ri" title="Rinse this layer in tank water">Rinse</button>':'')+(M.regen?'<button class="rg" title="Soak in bleach and rinse: the beads are like new again">Regenerate</button>':'')+(l.id!=='none'?'<button class="rp" title="Put in fresh media of the same kind">Replace</button>':'')+'</div>';
+}
+function fedRender(){
+  const u=FED.u,win=$('fedWin');if(!u||win.hidden)return;if(!FU.includes(u)){fedClose();return;}
+  const T=FT[u.t],edit=u.t==='hob'||u.t==='can';
+  $('fedT').textContent='Edit '+T.name+' #'+u.id;
+  let h='<div class="fl"><label>Flow rate</label><input type="range" id="fedQ" min="'+Math.min(T.q[0],u.q)+'" max="'+Math.max(T.q[1],u.q)+'" step="50" value="'+u.q+'"><b id="fedQl">'+u.q+' L/h</b><label><input type="checkbox" id="fedOn" '+(u.on?'checked':'')+'> running</label></div><p id="fedNote"></p>';
+  if(u.t==='can'||u.t==='int')h+='<div class="fl"><label>Outlet</label><select id="fedO"><option value="lily">'+(u.t==='can'?'Lily pipe':'Nozzle')+'</option><option value="bar">Spray bar</option></select><span style="color:var(--mut);font-size:12px">a spray bar spreads the flow and stirs more of the surface</span></div>';
+  if(u.t==='int'){const Yh=Math.round(ny*vs-1.6),hh=Math.min(Yh,Math.round(u.hn||ny*vs*.72));h+='<div class="fl"><label>Nozzle height</label><input type="range" id="fedH" min="16" max="'+Yh+'" value="'+hh+'"><b id="fedHl">'+hh+' cm</b><span style="color:var(--mut);font-size:12px">close to the surface it stirs the water</span></div>';}
+  if(edit){
+    h+='<div class="cols"><div><h4>Filter content <span style="font-weight:400;color:var(--mut)">(water flows through from top to bottom)</span></h4>'+u.L.map((l,i)=>fedSlot(u,l,i)).join('')+'</div>';
+    h+='<div><h4>Media: drag one onto a '+T.lab.toLowerCase()+'</h4>';
+    for(const c of ['m','b','c']){h+='<div style="font-size:12px;color:var(--mut);margin-top:6px">'+MCAT[c]+'</div>';for(const id of Object.keys(MEDIA))if(MEDIA[id].cat===c)h+='<span class="chip" draggable="true" data-m="'+id+'" title="'+MEDIA[id].d.replace(/"/g,'&quot;')+'"><i style="background:#'+MEDIA[id].col.toString(16).padStart(6,'0')+'"></i>'+MEDIA[id].n+'</span>';}
+    h+='<p id="fedInfo">Hover over a medium to read what it does. Put mechanical media first, so the biological media stay clean.</p></div></div>';
+  }else if(u.t==='int'){
+    h+='<h4>Sponge</h4>'+u.L.map((l,i)=>fedSlot(u,l,i).replace(/<select>.*?<\/select>/s,'<b>'+MEDIA[l.id].n+'</b>').replace(/<div class="hd"[^>]*>.*?<\/div>/s,'')).join('')+'<p>An internal filter has one built-in sponge: you can only change the speed and rinse the sponge.</p>';
+  }else h+='<p>An old filter from a previous version of the game: you can only change its flow rate.</p>';
+  h+='<p id="fedSum"></p>';
+  if(u.t!=='leg')h+='<div class="acts"><button id="fedMv" title="Pick the filter up and put it somewhere else">Move\u2026</button><button id="fedR1">Rinse all in tank water</button><button id="fedR2" title="Gets it cleaner, but the chlorine kills most of the bacteria">Rinse all under the tap</button></div>';
+  $('fedBody').innerHTML=h;
+  $('fedQ').oninput=e=>{u.q=+e.target.value;$('fedQl').textContent=u.q+' L/h';fuCollect();fedStatus();fuFoot();if(u.stEl)u.stEl.textContent=fuState(u);};
+  $('fedOn').onchange=e=>{u.on=e.target.checked;fuCollect();fedStatus();fuFoot();};
+  if($('fedMv'))$('fedMv').onclick=()=>fuMoveStart(u);
+  if($('fedO')){$('fedO').value=u.o||'lily';$('fedO').onchange=e=>{fuRebuild(u,e.target.value);fuList();fedStatus();fuFoot();msg(e.target.value==='bar'?'Spray bar fitted.':(u.t==='can'?'Lily pipe fitted.':'Nozzle fitted.'));};}
+  if($('fedH'))$('fedH').oninput=e=>{fuRebuild(u,undefined,+e.target.value);$('fedHl').textContent=e.target.value+' cm';fedStatus();fuFoot();};
+  if($('fedR1')){$('fedR1').onclick=()=>fuRinse(u,-1,false);$('fedR2').onclick=()=>fuRinse(u,-1,true);}
+  $('fedBody').querySelectorAll('.sl').forEach(el=>{
+    const i=+el.dataset.i,l=u.L[i],sel=el.querySelector('select');
+    if(sel)sel.onchange=()=>fuSetMedia(u,i,sel.value);
+    const q=c=>el.querySelector(c);
+    if(q('.ri'))q('.ri').onclick=()=>fuRinse(u,i,false);
+    if(q('.rp'))q('.rp').onclick=()=>{fuBactLoss(u,l,1);u.L[i]={id:l.id,vol:l.vol,m:0,s:0};fuCollect();fedRender();fuList();msg('New '+MEDIA[l.id].n.toLowerCase()+' put in.');};
+    if(q('.rg'))q('.rg').onclick=()=>{l.s*=.1;fuCollect();fedRender();msg('Purigen regenerated.');};
+    if(edit){
+      const hd=q('.hd');if(hd)hd.ondragstart=e=>{e.dataTransfer.setData('text/plain','s:'+i);};
+      el.ondragover=e=>{e.preventDefault();el.classList.add('ov');};el.ondragleave=()=>el.classList.remove('ov');
+      el.ondrop=e=>{e.preventDefault();el.classList.remove('ov');const d=e.dataTransfer.getData('text/plain');if(d.startsWith('m:'))fuSetMedia(u,i,d.slice(2));else if(d.startsWith('s:'))fuSwap(u,+d.slice(2),i);};
+    }
+  });
+  $('fedBody').querySelectorAll('.chip').forEach(c=>{
+    c.ondragstart=e=>{e.dataTransfer.setData('text/plain','m:'+c.dataset.m);};
+    c.onmouseenter=()=>{$('fedInfo').textContent=MEDIA[c.dataset.m].n+': '+MEDIA[c.dataset.m].d;};
+  });
+  fedStatus();
+}
+function fedStatus(){                                       // refresh the numbers and bars without rebuilding the window (so dragging is not interrupted)
+  const u=FED.u,win=$('fedWin');if(!u||win.hidden)return;if(!FU.includes(u)){fedClose();return;}
+  const V=cyV(),pc=x=>Math.round(x*100);
+  $('fedBody').querySelectorAll('.sl').forEach(el=>{
+    const l=u.L[+el.dataset.i];if(!l)return;const M=MEDIA[l.id]||MEDIA.none;
+    const used=M.cs?fuSat(l):fuClog(l),sw=el.querySelector('.sw'),bar=el.querySelector('.bar i'),tx=el.querySelector('.tx');
+    sw.style.background=fuSwatch(l);bar.style.width=pc(used)+'%';bar.style.background=used>.8?'#e0584a':used>.5?'#e0b04a':'#5bd68a';
+    const k=Math.round(fuLayerK(u,l));
+    tx.textContent=l.id==='none'?'':(M.cs?'Used up '+pc(fuSat(l))+'%':'Clogged '+pc(fuClog(l))+'%')+' \u00b7 '+l.vol+' L'+(k>0?' \u00b7 bacteria space '+k:'');
+  });
+  const note=$('fedNote');if(note){const c=u.t==='leg'?0:u.L.reduce((m,l)=>Math.max(m,fuClog(l)),0);
+    note.innerHTML='Delivering '+Math.round(u.qe)+' L/h now'+(u.qe<u.q*.95?' <span class="bad">(clogged media slow it down: rinse them)</span>':'')+' \u00b7 the whole tank passes through every '+Math.max(1,Math.round(60*V/Math.max(1,u.qe)))+' min.';}
+  const s=$('fedSum');if(s&&u.t!=='leg'){const eD=fuPass(u,'eC'),eT=fuPass(u,'T'),eN=fuPass(u,'M1'),eO=fuPass(u,'Oc'),K=fuBioK(u);
+    s.innerHTML='<b>Together:</b> catches '+pc(eD)+'% of the debris per pass \u00b7 bacteria space '+Math.round(K)+' (all together in the tank: '+Math.round(cyK())+')'+(eT>.001||eO>.001?' \u00b7 takes out tannins '+(eT*100).toFixed(1)+'% and dissolved organics '+(eO*100).toFixed(1)+'% per pass':'')+(eN>.0005?' \u00b7 some ammonia too':'')+'.';}
+}
+$('wHob').onclick=()=>{fkind='hob';mode='flow';sync();};$('wCan').onclick=()=>{fkind='can';mode='flow';sync();};$('wInt').onclick=()=>{fkind='int';mode='flow';sync();};
 $('wOn').onclick=()=>setOn(!FL.on);
 FL.show=false;$('wShow').classList.remove('on');                                               // tracers are off until switched on; the choice is saved with each tank
 $('wShow').onclick=()=>{FL.show=!FL.show;$('wShow').classList.toggle('on',FL.show);};
 $('wClr').onclick=flowClear;
-// pipe ends: placed at the chosen height, snapped to the nearest glass wall
-function flowSpot(h){
-  const p=h.prev,X=nx*vs,Y=ny*vs,Z=nz*vs,ins=1.8;
-  let x=(p[0]+.5)*vs,z=(p[2]+.5)*vs;const y=Math.min(Y-ins,Math.max(ins,+$('wh').value));
-  if($('wsnap').checked){const m=Math.min(x,X-x,z,Z-z);if(m===x)x=ins;else if(m===X-x)x=X-ins;else if(m===z)z=ins;else z=Z-ins;}
-  let d=AIM[FL.aim][1];
-  if(!d){const m=Math.min(x,X-x,z,Z-z);d=m===x?[1,0,0]:m===X-x?[-1,0,0]:m===z?[0,0,1]:[0,0,-1];}
-  return {w:[x,y,z],d};
-}
-function flowGhost(){
-  FL.gh.forEach(m=>m.visible=false);if(mode!=='flow')return;
-  const h=cast();if(!h)return;const s=flowSpot(h),m=FL.gh[fkind==='in'?0:1];
-  m.position.set(s.w[0],s.w[1],s.w[2]);
-  if(fkind==='in')m.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),new THREE.Vector3(...s.d));
-  m.visible=true;
-}
 $('wh').oninput=e=>{$('whl').textContent=e.target.value+' cm';flowGhost();};
-$('wsnap').onchange=flowGhost;
-$('wUndo').onclick=()=>{
-  const s=FL.hist.pop();if(!s)return;FL.grp.remove(s.mk);
-  FL.ins=FL.ins.filter(o=>o!==s);FL.outs=FL.outs.filter(o=>o!==s);FL.outSet=new Set(FL.outs.map(o=>o.i));
-};
+$('wOutS').onchange=flowGhost;
+$('wUndo').onclick=()=>{const u=FU[FU.length-1];if(u)fuRemove(u);};
 // plant sway: plants get a gentle sine movement in the vertex shader, stronger higher above the ground and with the current on
 const SW={uT:{value:0},uA:{value:.014},uB:{value:.004}};
 function swayInit(cap){
@@ -984,7 +1351,7 @@ function tapSet(t,ro,fill){                    // t: which tap water you have; r
   const f=()=>tapSet(+document.getElementById('tapT').value,+document.getElementById('tapF').value,CY.day<.01);e.onchange=f;document.getElementById('tapF').onchange=f;})();
 const CY={on:false,temp:22,heat:0,set:25,room:22,spd:1/86400,day:0,M1:0,M2:0,M3:0,D:0,F:0,B1:0,B2:0,pv:0,acc:0,hist:[],hAcc:0,M4:0,kh:3,gh:5,co2:3,co2src:0,dec:0,o2:8,co2net:0,cover:0,pvw:0,R:[0,1,1,1],A:[0,1,1,1],X:[0,1,1,1],T:0,G:.004,H:.002,Bf:.01,Oc:0,Wres:0,Wv:-1};
 function cyV(){return Math.max(1,(nx*ny*nz-((stat.solid||0)+.2*(stat.pl||0)))*vs**3/1000);}
-function cyK(){return Math.max(2,(stat.ex||0)*vs*vs*.05+(FL.ins.length?FL.q*.2:0));}
+function cyK(){return Math.max(2,(stat.ex||0)*vs*vs*.05+(FL.ins.length?(FL.bio||0):0));}
 function cyReset(){Object.assign(CY,{day:0,M1:0,M2:0,M3:0,D:0,F:0,acc:0,hist:[],hAcc:0,M4:0,kh:TAP.kh,gh:TAP.gh,co2:3,o2:8,R:[0,1,1,1],A:[0,1,1,1],X:[0,1,1,1],T:0,G:.004,H:.002,Bf:.01,Oc:0,Wres:0,Wv:-1});CY.M4=TAP.po*cyV();const K=cyK();CY.B1=K*.01;CY.B2=K*.01;CY.temp=CY.room;cyDraw();}
 function cyStep(dt){ // dt in days; masses in mg N, bacteria colonies in mg N per day of capacity
   const V=cyV(),K=cyK(),FT=faunaTotals(),tf=cyTF();
@@ -1004,7 +1371,7 @@ function cyStep(dt){ // dt in days; masses in mg N, bacteria colonies in mg N pe
   CY.B2=Math.max(K*5e-4,CY.B2+CY.B2*(.4*tf*g2*(1-(CY.B2/K)**3)-.02*(1-g2))*dt);
   const u1=Math.min(CY.M1,CY.pv*.0018*c1/(c1+.1)*dt),u3=Math.min(CY.M3,CY.pv*.0024*c3/(c3+5)*dt);
   CY.M1-=u1;CY.M3-=u3;                                           // plants take up ammonia and nitrate
-  CY.M4+=eat*.008+dec*.01;CY.dec=dec;cyGas(V,dt,J1,J2,dec);cySubstrate(V,dt,J1);cyWater(V,K,dt,dec,CY.rotStep||0);
+  CY.M4+=eat*.008+dec*.01;CY.dec=dec;filterStep(V,dt,tf);cyGas(V,dt,J1,J2,dec);cySubstrate(V,dt,J1);cyWater(V,K,dt,dec,CY.rotStep||0);
   CY.day+=dt;
 }
 function cyFrame(dt){
@@ -1138,7 +1505,7 @@ function cySubstrate(V,dt,J1){CY.co2src=0;
     CY.co2src+=area*s.co2*dt;
   }
   CY.kh=Math.max(0,CY.kh-J1*7.14/17.86/V);
-  const kex=1.5+(FL.on&&FL.ins.length?3:0)+(air?3:0),prod=CY.co2net+CY.co2src; // CO2 from fish, decay and soil; gas exchange pulls it to 3 mg/L
+  const kex=1.5+filterKex()+(air?3:0),prod=CY.co2net+CY.co2src; // CO2 from fish, decay and soil; gas exchange pulls it to 3 mg/L
   CY.co2=Math.max(.3,CY.co2+(prod/V-kex*(CY.co2-3))*dt);                      // nitrification uses up carbonate hardness
   const c4=CY.M4/V,u4=Math.min(CY.M4,CY.pv*.0004*c4/(c4+.3)*dt);CY.M4-=u4; // plants take up phosphate
 }
@@ -1302,7 +1669,7 @@ function clockStr(){const h=hourNow(),hh=Math.floor(h),mm=Math.floor((h-hh)*60);
 function cyGas(V,dt,J1,J2,dec){
   const FT=faunaTotals(),par=lightPAR(),act=par>0?(1-Math.exp(-par/60))*(CY.co2/(CY.co2+6)):0;   // light saturation x CO2 limitation
   const pO2=(CY.pvw||0)*1.0*act,rO2=(CY.pvw||0)*.06,fO2=FT.o2,bO2=(J1*3.43+J2*1.14)/dt,dO2=dec/dt*.8;   // mg O2 per day
-  const kex=2+(FL.on&&FL.ins.length?3:0)+(air?5:0);
+  const kex=2+filterKex()+(air?5:0);
   CY.o2=Math.min(25,Math.max(0,CY.o2+((pO2-rO2-fO2-bO2-dO2)/V+kex*(o2sat()-CY.o2))*dt));if(O2HOLD!=null)CY.o2=O2HOLD;
   CY.co2net=1.375*(rO2-pO2)+1.2*fO2+1.1*dec/dt;                   // photosynthesis eats CO2, respiration and decay make it
 }
@@ -2130,7 +2497,7 @@ function cyWater(V,K,dt,dec,rot){
   let G=Math.max(.004,CY.G),dG=G*3.6*fL*f*(1-G)*dt;                 // fast growth, but only while the lamp is on
   dG=Math.min(dG,(CY.M1+CY.M3)/(3*V)*.9,CY.M4/V*.9);                      // a full bloom (1.0) holds about 3 mg N/L and 1 mg/L phosphate
   if(dG>0){const nN=dG*3*V,t1=Math.min(CY.M1,nN);CY.M1-=t1;CY.M3-=Math.min(CY.M3,nN-t1);CY.M4-=dG*V;}
-  const lossG=G*(.2+((typeof FL!=='undefined'&&FL.on&&FL.ins&&FL.ins.length)?.08:0)+(f<.1?.3*(1-f/.1):0))*dt;   // grazers and bacteria, the filter straining cells, faster when starving
+  const lossG=G*(.2+((typeof FL!=='undefined'&&FL.on&&FL.legacy)?.08:0)+(f<.1?.3*(1-f/.1):0))*dt;   // grazers and bacteria, the filter straining cells, faster when starving
   G=Math.max(.004,G+dG-lossG);CY.G=G;
   if(lossG>0){CY.D+=lossG*V*30;CY.M4+=lossG*V*.6;}                        // dead cells become debris and release phosphate
   CY.o2=Math.min(25,Math.max(0,CY.o2+G*(10*fL-3)*dt));                    // they make oxygen by day and use it at night
@@ -3562,7 +3929,7 @@ for(const t of [1,2,5]){const b=document.createElement('button');const c=RGB[t].
   b.onclick=()=>{mat=+t;subKind=0;mode='paint';sync();};mats.appendChild(b);}
 function sync(){
   controls.enabled=true;controls.mouseButtons={LEFT:mode==='orbit'?THREE.MOUSE.ROTATE:-1,MIDDLE:THREE.MOUSE.PAN,RIGHT:THREE.MOUSE.ROTATE};controls.touches={ONE:mode==='orbit'?THREE.TOUCH.ROTATE:-1,TWO:THREE.TOUCH.DOLLY_PAN};
-  $('bOrbit').classList.toggle('on',mode==='orbit');$('bPaint').classList.toggle('on',mode==='paint');$('bErase').classList.toggle('on',mode==='erase');$('bSmooth').classList.toggle('on',mode==='smooth');if($('bMove'))$('bMove').classList.toggle('on',mode==='move');if($('bFlat'))$('bFlat').classList.toggle('on',mode==='flatten');if($('bRough'))$('bRough').classList.toggle('on',mode==='roughen');if($('bFeed'))$('bFeed').classList.toggle('on',mode==='feed');if($('bInfo'))$('bInfo').classList.toggle('on',mode==='info');if($('bPrune'))$('bPrune').classList.toggle('on',mode==='prune');$('wIn').classList.toggle('on',mode==='flow'&&fkind==='in');$('wOut').classList.toggle('on',mode==='flow'&&fkind==='out');
+  $('bOrbit').classList.toggle('on',mode==='orbit');$('bPaint').classList.toggle('on',mode==='paint');$('bErase').classList.toggle('on',mode==='erase');$('bSmooth').classList.toggle('on',mode==='smooth');if($('bMove'))$('bMove').classList.toggle('on',mode==='move');if($('bFlat'))$('bFlat').classList.toggle('on',mode==='flatten');if($('bRough'))$('bRough').classList.toggle('on',mode==='roughen');if($('bFeed'))$('bFeed').classList.toggle('on',mode==='feed');if($('bInfo'))$('bInfo').classList.toggle('on',mode==='info');if($('bPrune'))$('bPrune').classList.toggle('on',mode==='prune');$('wHob').classList.toggle('on',mode==='flow'&&fkind==='hob');$('wCan').classList.toggle('on',mode==='flow'&&fkind==='can');$('wInt').classList.toggle('on',mode==='flow'&&fkind==='int');
   document.querySelectorAll('#hard [data-h]').forEach(b=>b.classList.toggle('on',mode==='hard'&&b.dataset.h===hs.type));
   if(ghost)ghost.visible=mode==='hard'&&!!gpos;
   if(mode!=='hard'){const hc=$('hardConfirm');if(hc)hc.hidden=true;}
@@ -3803,7 +4170,7 @@ function offReport(R,o){
   const A0=b.alg,A1=a.alg;
   h+='<h3>Algae</h3><ul><li>Film and spots on the glass: '+A0.glass.toFixed(1)+'%'+ar+A1.glass.toFixed(1)+'% covered.</li><li>Hair algae: '+A0.hair+' strands'+ar+A1.hair+' strands ('+A1.hairLen.toFixed(0)+' cm in total).</li><li>Dust on the leaves: '+A0.dust.toFixed(0)+'%'+ar+A1.dust.toFixed(0)+'%.</li></ul>';
   // advice
-  const tip=[];
+  const tip=[];for(const u of FU){if(u.t==='leg')continue;if(u.L.some(l=>fuClog(l)>.6))tip.push(FT[u.t].name+' #'+u.id+': the media are clogged and slow the flow. Rinse them.');if(u.L.some(l=>fuSat(l)>.85))tip.push(FT[u.t].name+' #'+u.id+': chemical media is used up. Replace it (or regenerate Purigen).');}
   if(R.deaths.length)tip.push('Remove the dead bodies and do a water change.');
   if(W1.nh3>=.05||W1.no2>=1)tip.push('Do a big water change now: ammonia or nitrite is toxic.');
   else if(W1.no3>=50)tip.push('Nitrate is high: a water change is due.');
