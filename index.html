@@ -3,55 +3,149 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Aquarium Sandbox (cycle)</title>
 <style>
-:root{--bg:#0d1b2a;--panel:#16283b;--tx:#e6f1fa;--mut:#8fa9bf;--ac:#2fb5d8;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#dfeaf3;--panel:#fff;--tx:#12263a;--mut:#4f6a80}}
-:root[data-theme="light"]{--bg:#dfeaf3;--panel:#fff;--tx:#12263a;--mut:#4f6a80}
+:root{--ph:340px;--bg:#183038;--panel:#223f48;--panel2:#2e505a;--tx:#fbf3e6;--mut:#a9c2c0;--line:#ffffff22;--ac:#ffb26b;--acx:#3b1d08;--good:#6fe0a0;--ov:rgba(20,42,48,.74);--hud:rgba(26,46,53,.84);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#e8f4f1;--panel:#fffaf1;--panel2:#f4e8d6;--tx:#35403f;--mut:#6f7f7d;--line:#0000001a;--ac:#ff9a62;--good:#1f9d62;--ov:rgba(60,90,90,.45)}}
+:root[data-theme="light"]{--bg:#e8f4f1;--panel:#fffaf1;--panel2:#f4e8d6;--tx:#35403f;--mut:#6f7f7d;--line:#0000001a;--ac:#ff9a62;--good:#1f9d62;--ov:rgba(60,90,90,.45)}
 *{box-sizing:border-box}
+[hidden]{display:none!important}
 html,body{height:100%;margin:0;background:var(--bg);color:var(--tx);font:14px system-ui,-apple-system,"Segoe UI",sans-serif;overflow:hidden}
 #app{display:flex;flex-direction:column;height:100%;position:relative}
 #view{flex:1;position:relative;min-height:0}
 canvas{display:block;touch-action:none}
-.bar{background:var(--panel);padding:4px 6px;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.bar{background:var(--panel);padding:6px 8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 button,input,select{font:inherit;color:var(--tx)}
-button,select{background:transparent;border:1px solid var(--mut);border-radius:7px;padding:3px 8px;font-size:12.5px;cursor:pointer}
+button,select{background:var(--panel2);border:1px solid transparent;border-radius:11px;padding:5px 11px;min-height:32px;font-size:13px;cursor:pointer;transition:background .15s,filter .15s,transform .1s}
+button:hover:not(:disabled),select:hover{filter:brightness(1.1)}
+button:active:not(:disabled){transform:scale(.96)}
 select option{color:#000}
-button.on{background:var(--ac);border-color:var(--ac);color:#04202b;font-weight:600}
-input[type=number]{width:48px;background:transparent;border:1px solid var(--mut);border-radius:6px;padding:3px}
-input[type=range]{width:68px}
-.sw{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
-#stats{position:absolute;left:8px;top:8px;background:#0008;color:#fff;padding:6px 10px;border-radius:8px;font-size:13px;line-height:1.5;pointer-events:none}
-label{color:var(--mut);font-size:12px}
-#top{padding:3px 6px;min-height:0}#top #msg{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-#cog{padding:1px 8px;font-size:16px;line-height:1.3}#cog.open,#simBtn.open{background:var(--mut);color:#000}
-#simwin,#settings{position:absolute;left:6px;top:34px;z-index:30;max-width:calc(100% - 12px);background:var(--panel);border:1px solid var(--mut);border-radius:10px;padding:8px;display:flex;flex-wrap:wrap;gap:5px;align-items:center;box-shadow:0 6px 24px #0008}
+button.on{background:var(--ac);color:var(--acx);font-weight:600;box-shadow:0 2px 10px #ff9a6244}
+button.go{background:var(--ac);color:var(--acx);font-weight:700;border-color:var(--ac)}
+input[type=number],input[type=text]{background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:5px 7px;width:56px}
+input[type=range]{width:88px;accent-color:var(--ac);min-width:0}
+input[type=color]{border:2px solid var(--line);border-radius:50%;width:32px;height:32px;padding:0;background:none;cursor:pointer;overflow:hidden}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:0;border-radius:50%}
+.sw{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px;box-shadow:0 0 0 1px #0004}
+label{color:var(--mut);font-size:12.5px}
+#stats,#cyc,#inhab,#plInfo{background:var(--hud)!important;color:#fff!important;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);border:1px solid #ffffff1a;border-radius:14px!important}
+#stats{position:absolute;left:10px;top:10px;padding:7px 12px;font-size:12.5px;line-height:1.5;pointer-events:none}
+#top{padding:5px 10px;min-height:0;border-radius:0 0 18px 18px;box-shadow:0 3px 14px #0003;z-index:12}#top #msg{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#top button{min-height:30px;padding:3px 10px}
+#cog{padding:1px 10px!important;font-size:17px;line-height:1.3}#cog.open,#simBtn.open{background:var(--mut);color:#000}
+#simwin,#settings{position:absolute;left:8px;top:46px;z-index:30;max-width:calc(100% - 16px);background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:12px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;box-shadow:0 10px 34px #0006}
 #settings[hidden],#simwin[hidden]{display:none}
-#start{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:rgba(5,15,25,.9);backdrop-filter:blur(3px)}#start[hidden]{display:none}
-#start .card{background:var(--panel);border:1px solid var(--mut);border-radius:14px;padding:18px 22px;width:min(540px,92vw);max-height:92vh;overflow:auto;box-shadow:0 10px 40px #000a}
-#start h2{margin:0 0 4px;font-size:20px}#start p{margin:0 0 12px;color:var(--mut);font-size:13px}
-#start .g{border-top:1px solid var(--mut);padding:8px 0}#start .gt{font-weight:600;margin-bottom:5px}#start .gr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}#start .gr label{font-size:13px}#start input[type=number]{width:62px}#start .end{justify-content:flex-end;margin-top:8px}#start .go{background:#2b8a5a;color:#fff;border-color:#2b8a5a;padding:6px 22px;font-size:14px}
-#simBtn.on,#simCtl button.on{border-color:#5bd68a;color:#5bd68a}#simCtl{display:inline-flex;gap:3px;margin-left:6px}
-#tools{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}#tools::-webkit-scrollbar{display:none}#tabs{flex-wrap:wrap}
-#tabs button{flex:1 0 auto!important;white-space:nowrap;padding:3px 7px}#tools>*{flex:0 0 auto}
-#tabs button.on::after{content:' ▾';font-size:10px}#tabs button.on.shut::after{content:' ▸'}
-#pSub,#hard,#pPl,#pLight,#water,#pFish,#pCyc{min-height:76px;max-height:112px;overflow-y:auto;align-content:flex-start;flex-shrink:0}   /* a panel grows to fit its controls (up to a limit), then scrolls */
-#rcol{position:absolute;right:8px;top:8px;bottom:8px;width:min(340px,50%);z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:6px;pointer-events:none;overflow-y:auto;scrollbar-width:thin}
+#start{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:var(--ov)!important;backdrop-filter:blur(6px)}#start[hidden]{display:none}
+#start .card{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:22px 24px;width:min(540px,92vw);max-height:92vh;overflow:auto;box-shadow:0 14px 50px #0007}
+#start h2{margin:0 0 4px;font-size:22px}#start p{margin:0 0 12px;color:var(--mut);font-size:13px}
+#start .g{border-top:1px solid var(--line);padding:10px 0}#start .gt{font-weight:600;margin-bottom:6px}#start .gr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}#start .gr label{font-size:13px}#start input[type=number]{width:64px}#start .end{justify-content:flex-end;margin-top:8px}#start .go{padding:8px 26px;font-size:15px}
+#slotsWin,#aboutWin,#offWin,#fedWin{background:var(--ov)!important}
+#slotsWin .card,#aboutWin .card,#offWin .card,#fedWin .card,#fltWin{border:1px solid var(--line)!important;border-radius:22px!important}
+#simBtn.on,#simCtl button.on{background:var(--good);color:#06301a;border-color:transparent}#simCtl{display:inline-flex;gap:4px;margin-left:6px}
+#bInhab.on,#bWater.on{background:color-mix(in srgb,var(--good) 26%,var(--panel2));color:var(--tx);box-shadow:inset 0 0 0 1px var(--good)}
+#rcol{position:absolute;right:10px;top:10px;bottom:10px;width:min(340px,50%);z-index:5;display:flex;flex-direction:column;align-items:flex-end;gap:8px;pointer-events:none;overflow-y:auto;scrollbar-width:thin}
 #rcol>*{pointer-events:auto;position:static!important;flex:none;max-height:none!important}
-#inhab{background:#000c;color:#fff;border-radius:8px;padding:4px 8px 6px;font-size:12px;min-width:230px;max-width:100%;display:none}
-#inhab .it{display:flex;align-items:center;gap:6px;padding:2px 0 4px;font-weight:600}#inhab .it button{margin-left:auto;padding:0 8px;line-height:1.3}
+#inhab{padding:8px 12px 10px;font-size:12.5px;min-width:230px;max-width:100%;display:none}
+#inhab .it{display:flex;align-items:center;gap:6px;padding:2px 0 4px;font-weight:600}#inhab .it button{margin-left:auto;padding:0 9px;min-height:24px;line-height:1.3}
 #inhabBody{max-height:min(46vh,380px);overflow-y:auto}
-#bInhab.on,#bWater.on{border-color:#5bd68a;color:#5bd68a}
-#inhabBody .ih{display:flex;justify-content:space-between;margin-top:4px;padding:2px 3px;color:#9fd8ff;font-weight:600;cursor:pointer}#inhabBody .ih:first-child{margin-top:0}
-.ir{display:flex;align-items:center;gap:6px;padding:2px 3px;border-radius:5px;cursor:pointer}.ir:hover{background:#fff3}.ir small{color:#bcd;margin-left:auto;padding-left:8px;white-space:nowrap}
+#inhabBody .ih{display:flex;justify-content:space-between;margin-top:4px;padding:3px 4px;color:#ffd9a8;font-weight:600;cursor:pointer}#inhabBody .ih:first-child{margin-top:0}
+.ir{display:flex;align-items:center;gap:6px;padding:3px 4px;border-radius:8px;cursor:pointer}.ir:hover{background:#fff2}.ir small{color:#cde;margin-left:auto;padding-left:8px;white-space:nowrap}
 .dot{width:10px;height:10px;border-radius:50%;flex:none;display:inline-block;box-shadow:0 0 0 1px #0006}
-@media (max-width:700px){
-  #rcol{width:min(340px,86%)}                                       /* on a phone the column is wider, and its panels may shrink to fit it */
+#cyc{padding:10px 12px!important}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:6px;width:100%;flex:none;min-width:0}.row .hint{width:auto}.row.nw{flex-wrap:nowrap}.row.nw input[type=range]{flex:1;width:auto;min-width:50px}
+.row>.sp{flex:1}
+.vdiv{width:1px;align-self:stretch;background:var(--line);margin:2px 2px}
+.seg{display:inline-flex;background:var(--panel2);border-radius:12px;padding:3px;gap:2px}.seg button{background:transparent;min-height:28px;border-radius:9px}.seg button.on{background:var(--ac)}
+.hint{width:100%;margin:0;color:var(--mut);font-size:12px;line-height:1.4}
+.ttl{width:100%;font-weight:600;font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+.sub{background:var(--panel2);border-radius:14px;padding:9px;display:flex;flex-direction:column;gap:7px}
+.sub .row{flex:none;width:100%}
+#water button.open{background:var(--panel2);box-shadow:inset 0 0 0 1px var(--ac)}
+#water,#hard{flex-direction:column;align-items:stretch;gap:9px}
+#fltWrap{display:block}
+#fltWrap #fltWin{position:static;width:auto;max-height:none;overflow:visible;background:transparent;border:0!important;padding:0;box-shadow:none}
+#fltWrap #fltWin h3{display:none}
+#fltWrap #fltWin .fr{border:1px solid var(--line);border-radius:14px;padding:8px 10px;margin-bottom:6px;background:var(--panel2)}
+#fltWrap #fltWin p{margin:2px 0}
+/* ===== side panels: Build, Maintenance, Equipment ===== */
+#side{display:contents}
+.sheet{background:var(--panel);padding:10px;display:flex;flex-direction:column;flex-wrap:nowrap;gap:8px;height:var(--ph)}
+#dock{gap:8px;padding:8px 10px;order:2;background:var(--panel)}#dock button{flex:1;padding:9px 6px;font-size:14.5px;font-weight:600;border-radius:14px;white-space:nowrap}
+#bd,#pMaint,#pEq{order:1;border-radius:22px 22px 0 0;box-shadow:0 -6px 22px #0003;}
+#bd{display:none;gap:8px}
+#bd .bdh{display:flex;align-items:center}#bd .bdh b{font-size:16px}#bd .bdh button{margin-left:auto}
+#bdCat,#eqTabs,.tabs{display:flex;gap:4px;background:var(--panel2);border-radius:15px;padding:4px;flex:none}
+#bdCat button,#eqTabs button,.tabs button{flex:1 1 0;min-width:0;background:transparent;border-radius:11px;padding:5px 2px;font-size:11.5px;display:flex;align-items:center;justify-content:center;line-height:1.25;min-height:30px;white-space:nowrap}
+#bdCat button.on,#eqTabs button.on,.tabs button.on{background:var(--ac);color:var(--acx);box-shadow:0 2px 8px #0003}
+#bdBody,.sheet>.tbody{flex:1 1 0;overflow-y:auto;min-height:0}
+#bdBody .bar,#pEq .bar,.tbody>.bar{background:transparent;padding:2px 0}
+#pSub,#hard,#pPl,#pLight,#water,#pFish,#pHeat{flex-shrink:0}
+#bdTools{border-top:1px solid var(--line);padding-top:8px;display:flex;flex-wrap:wrap;gap:6px;align-items:center}#bdTools>label:first-child{font-weight:600;color:var(--tx);flex:1 0 100%}
+#bdTools .brT{display:inline-flex;align-items:center;gap:6px}#bd[data-cat=sub] .brT{display:none}
+.grp{display:flex;width:100%;flex:none;flex-wrap:wrap;align-items:center;gap:6px;background:var(--panel2);border-radius:14px;padding:7px 10px}.grp>label:first-child{font-weight:600;color:var(--tx);min-width:72px}
+#tClk{font-size:12px;color:var(--mut);white-space:nowrap;margin:0 4px}
+#settings .msec{flex:1 1 100%;display:flex;flex-wrap:wrap;gap:6px;align-items:center}#settings .msec+.msec{border-top:1px solid var(--line);padding-top:6px}#settings .msec>b{flex:1 0 100%;font-size:11px;font-weight:600;color:var(--mut);text-transform:uppercase;letter-spacing:.04em}
+button:disabled{opacity:.4;cursor:not-allowed}
+@media (pointer:coarse) and (min-width:761px){button,select{min-height:38px}#bdCat button,#eqTabs button{min-height:0}.seg button{min-height:32px}}
+@media (min-width:761px){
+  #side{display:flex;position:absolute;left:12px;top:124px;bottom:12px;gap:10px;align-items:flex-start;z-index:8;pointer-events:none}
+  #side>*{pointer-events:auto}
+  #dock{flex-direction:column;width:148px;flex:none;border-radius:20px;box-shadow:0 8px 28px #0004;padding:8px;order:0}
+  #dock button{flex:none;text-align:left;padding:10px 12px}
+  #bd,#pMaint,#pEq{order:0;width:340px;max-height:100%;border-radius:22px;box-shadow:0 8px 30px #0005}
+}
+@media (max-width:760px){
+  :root{--dockh:50px;--ph:276px}
+  #rcol{width:min(340px,86%)}
   #rcol>*{min-width:0!important;max-width:100%!important;box-sizing:border-box}
   #inhab,#cyc{font-size:12.5px}
   .ir .nm{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  button,select{min-height:30px;padding:3px 9px;font-size:12.5px;border-radius:10px}
+  /* the bottom bar keeps one fixed height; the panels float above it instead of pushing the tank around */
+  #dock{height:var(--dockh);flex:none;padding:7px 10px;gap:6px;align-items:stretch}
+  #dock button{padding:0 4px;font-size:13px;border-radius:11px;min-height:0}
+  #bd,#pMaint,#pEq{position:absolute;left:8px;right:8px;bottom:calc(var(--dockh) + 6px);z-index:9;border-radius:20px;padding:8px 10px}
+  #top{gap:4px;padding:4px 8px}#top button{padding:2px 9px;min-height:28px!important}#simCtl{margin-left:2px;gap:3px}#simCtl button{padding:2px 8px}
 }
+#pEq #eqTabs{background:var(--panel2);padding:4px}
+.sheet>*{flex-shrink:0}
+#bd{overflow:hidden}#bd>#bdBody{flex-shrink:1}
+#pSub>button{padding:4px 9px}
+#bd,#pMaint,#pEq{scrollbar-width:thin}
+.sub button,.sub select{background:var(--panel)}
+.sub button.on{background:var(--ac)}
+
+.phd,#bd .bdh{display:flex;align-items:center;gap:6px;flex:none}.phd b{font-size:16px}.phd .fold,.bdh .fold{margin-left:auto}.bdh .fold+button{margin-left:0}
+.folded>*:not(.phd):not(.bdh){display:none!important}
+.sheet.folded{max-height:none;overflow:hidden}
+.phd{width:100%}
+.grp button,.grp select{background:var(--panel)}.grp button.on{background:var(--ac)}
+#bd .bdh,.phd{display:none}
+#wPlace{flex-direction:column;align-items:stretch;gap:9px}
+#pTools{gap:8px}
+.sheet>.tabs{align-self:stretch}
+#bdTools{display:flex;flex-direction:column;align-items:stretch;gap:6px;border-top:1px solid var(--line);padding-top:8px}
+#bdTools .row{gap:5px}#bdTools .row>button{flex:1 1 0;padding-left:4px;padding-right:4px}#bdTools #efil{flex:1 1 auto;min-width:0}
+#bd[data-cat=fauna] #bPlace{opacity:.5}
+
+#faunaStrip,.fstrip{display:flex;gap:6px;overflow-x:auto;width:100%;padding:2px;scrollbar-width:none;flex:none}.fstrip::-webkit-scrollbar{display:none}
+.fcard{flex:none;width:76px;height:74px;border-radius:13px;background:var(--panel2);border:2px solid transparent;display:flex;flex-direction:column;align-items:center;gap:2px;padding:3px 3px 3px;cursor:pointer;font-size:10.5px;line-height:1.12;text-align:center;color:var(--tx);user-select:none;-webkit-tap-highlight-color:transparent}
+.fcard.on{border-color:var(--ac);background:color-mix(in srgb,var(--ac) 16%,var(--panel2))}
+.fcard .im{width:100%;height:38px;flex:none;border-radius:9px;background:linear-gradient(#3e8a96,#1f4a54);display:flex;align-items:center;justify-content:center;overflow:hidden}
+.fcard .im.ph{background:var(--line);opacity:.55}
+.fcard .im img{max-width:100%;max-height:100%;display:block}
+.fcard span{overflow-wrap:anywhere}
+#spSel{flex:1 1 0;min-width:0}#faunaCount{white-space:nowrap}#bPlaceFauna{padding-left:8px;padding-right:8px}
+.fgrp{flex:none;writing-mode:vertical-rl;transform:rotate(180deg);font-size:10px;letter-spacing:.04em;text-transform:uppercase;color:var(--mut);text-align:center;align-self:stretch;display:flex;align-items:center;justify-content:center;padding:0 1px}
+.fcard{scroll-snap-align:start}
+
+#slotsWin .dr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:var(--panel2);border-radius:14px;padding:8px 10px;margin:6px 0}#slotsWin .dr .sp{flex:1}#slotsWin .dr small{color:var(--mut)}
+#slotsWin .derr{display:block;color:#d9552b;margin:2px 4px 6px}.dnew{color:#d9702b}#driveList h3{font-size:14px;margin:14px 0 2px}
+#slotsWin .card{background:var(--panel)!important;color:var(--tx)}#slotsWin .sl{border:1px solid var(--line)!important;border-radius:14px!important}
+#slotsWin .dr input{padding:6px 8px}
+#bLogin{margin-left:auto;flex:none;max-width:140px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}#top #msg+#bLogin{margin-left:6px}
+#slotsWin .dr2{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:0 2px 6px;color:var(--mut);font-size:13px}#slotsWin .dr2 input{width:auto;vertical-align:-2px;margin-right:4px}
 </style></head><body>
 <div id="app">
- <div class="bar" id="top"><button id="cog" title="Menu: new tank, save, load, export, import">⚙</button><button id="simBtn" title="Run the simulation: time, feeding, ammonia, bacteria, reset">Simulation</button><span id="simCtl"><button id="sPause" title="Pause the simulation">||</button><button id="sPlay" title="Normal: 1 second = 1 second">&gt;</button><button id="sFast" title="Fast: 1 second = 1 minute">&gt;&gt;</button><button id="sFaster" title="Fastest: 1 second = 1 hour">&gt;&gt;&gt;</button></span><button id="bWater" class="on" title="Show or hide the water quality panel">Water</button><button id="bInhab" title="Show or hide the list of animals and plants">Inhabitants</button><label id="msg"></label></div>
+ <div class="bar" id="top"><button id="cog" title="Menu: game, realism mode, debug">⚙</button><button id="simBtn" style="display:none" title="Debug tools">Debug</button><span id="simCtl"><button id="sPause" title="Pause the simulation">❚❚</button><button id="sPlay" title="Normal: 1 second = 1 second">▶</button><button id="sFast" title="Fast: 1 second = 1 minute">▶▶</button><button id="sFaster" title="Fastest: 1 second = 1 hour">▶▶▶</button></span><span id="tClk"></span><button id="bWater" class="on" title="Show or hide the water quality panel">Water</button><button id="bInhab" title="Show or hide the list of animals and plants">Inhabitants</button><label id="msg"></label></div>
  <div id="simwin" hidden></div>
  <div id="start"><div class="card">
   <h2>Aquarium Sandbox</h2><p>Set up your tank. You can change all of this later with the wheel (New tank).</p>
@@ -74,8 +168,23 @@ label{color:var(--mut);font-size:12px}
  </div>
  <div id="view"><div id="stats"></div></div>
  <div class="bar" id="mats"><select id="sp"></select><input type="color" id="pcol" value="#a6d438" title="Plant colour"></div>
- <div class="bar" id="hard"><label>Hardscape</label><button data-h="rock">Rock</button><button data-h="log">Log</button><select id="hpre"><option value="boulder">Boulder</option><option value="pebbles">Pebbles</option><option value="dragon">Dragon rock</option><option value="slate">Slate stack</option><option value="spire">Spire</option></select><input type="color" id="hcol" value="#5c5f66" title="Hardscape colour"><label>Size</label><input id="hsize" type="range" min="2" max="40" value="12"><label id="hszl">12 cm</label><button id="hshuf">Shuffle</button><button id="hrot">Turn</button><button id="htilt">Tilt</button><button id="hroll">Roll</button><label>Depth</label><button id="dDn" title="Sink deeper (-)">−</button><button id="dUp" title="Raise (+)">+</button><label id="dep"></label></div>
- <div class="bar" id="water"><label>Filter</label><button id="wHob" title="Hang-on-back filter: hooks over the rim and spills the water back at the surface">HOB</button><button id="wCan" title="Canister filter: stands next to the tank, with hoses to an intake pipe and a lily pipe or spray bar">Canister</button><button id="wInt" title="Internal filter: a sponge with a motor head, stuck on the glass">Internal</button><select id="wOutS" title="Outlet for canister and internal filters"><option value="lily">Lily pipe</option><option value="bar">Spray bar</option></select><label title="Nozzle height of an internal filter">Height</label><input id="wh" type="range" min="0" max="36" value="26"><label id="whl"></label><button id="wList" title="All filters: flow rate, on/off, remove">Filters…</button><button id="wOn" class="on">Flow: on</button><button id="wShow" class="on">Tracers</button><label>dead</label><span style="display:inline-block;width:56px;height:8px;border-radius:4px;background:linear-gradient(90deg,#070d3a,#1a6fe0 15%,#a8f2ff)"></span><label>fast</label><button id="wUndo">Undo</button><button id="wClr">Clear</button></div>
+ <div class="bar" id="hard">
+  <div class="row"><div class="seg"><button data-h="rock">Rock</button><button data-h="log">Log</button></div><select id="hpre"><option value="boulder">Boulder</option><option value="pebbles">Pebbles</option><option value="dragon">Dragon rock</option><option value="slate">Slate stack</option><option value="spire">Spire</option></select><input type="color" id="hcol" value="#5c5f66" title="Hardscape colour"></div>
+  <div class="row nw"><label>Size</label><input id="hsize" type="range" min="2" max="40" value="12"><label id="hszl">12 cm</label><span class="vdiv"></span><label>Depth</label><button id="dDn" title="Sink deeper (-)">−</button><button id="dUp" title="Raise (+)">+</button><label id="dep"></label></div>
+  <div class="row"><label>Shape</label><button id="hshuf">Shuffle</button><button id="hrot">Turn</button><button id="htilt">Tilt</button><button id="hroll">Roll</button></div>
+ </div>
+ <div class="bar" id="water">
+  <div><div class="ttl" style="margin-bottom:5px">Your filters</div><div id="fltWrap"></div></div>
+  <div class="row"><button id="wOn" class="on">Flow: on</button><button id="wShow" class="on">Tracers</button><label>dead</label><span style="display:inline-block;width:56px;height:8px;border-radius:4px;background:linear-gradient(90deg,#070d3a,#1a6fe0 15%,#a8f2ff)"></span><label>fast</label></div>
+  <div class="row" style="display:none"><button id="wList">Filters…</button></div>
+  <div id="wPlace">
+   <div class="row"><label>Type</label><button id="wHob" title="Hang-on-back filter: hooks over the rim and spills the water back at the surface">HOB</button><button id="wCan" title="Canister filter: stands next to the tank, with hoses to an intake pipe and a lily pipe or spray bar">Canister</button><button id="wInt" title="Internal filter: a sponge with a motor head, stuck on the glass">Internal</button></div>
+   <div class="row"><label>Outlet</label><select id="wOutS" title="Outlet for canister and internal filters"><option value="lily">Lily pipe</option><option value="bar">Spray bar</option></select><span class="hint" style="flex:1 1 auto">Canister and internal only</span></div>
+   <div class="row nw"><label title="Nozzle height of an internal filter">Nozzle height</label><input id="wh" type="range" min="0" max="36" value="26"><label id="whl"></label></div>
+   <p class="hint">Pick a type, then tap the tank to place it.</p>
+  </div>
+  <div class="row"><label>Undo</label><button id="wUndo">Remove last</button><button id="wClr">Remove all</button></div>
+ </div>
  <div class="bar">
   <button id="bOrbit">Orbit</button><button id="bPaint" class="on">Paint</button><button id="bSmooth">Smooth</button><button id="bErase">Erase</button><select id="efil" title="What Erase removes"><option value="obj">One object (tap)</option><option value="plant">Plants only</option><option value="soil">Sand/gravel only</option><option value="hard">Hardscape only</option><option value="fauna">Animals only</option><option value="all">Everything</option></select>
   <label>Brush</label><input id="brush" type="range" min="1" max="10" value="3">
@@ -88,11 +197,12 @@ label{color:var(--mut);font-size:12px}
 const RGB={1:[.88,.79,.54],2:[.55,.56,.59],3:[.36,.37,.4],4:[.48,.29,.16],5:[.18,.62,.31],6:[.74,.7,.6],7:[.78,.2,.24],8:[.1,.4,.22],9:[.6,.82,.26],10:[.22,.42,.36],11:[.95,.52,.45],12:[.3,.56,.16]};
 const NAMES={1:'sand',2:'gravel',3:'rock',4:'wood',5:'plants'};
 const $=id=>document.getElementById(id), rnd=(a,b)=>a+Math.random()*(b-a);
-var REAL=false,CATCH=null,HOLD=false,LASTLOAD=null,REALT={last:Date.now(),busy:false};   // realism mode; the 'while you were away' calculation (CATCH) and the autosave lock (HOLD) while its report waits for an answer
+var REAL=false,CATCH=null,HOLD=false,LASTLOAD=null,REALT={last:Date.now(),busy:false},UI={open:null,cat:'sub',eq:'water'};   // realism mode; the 'while you were away' calculation (CATCH) and the autosave lock (HOLD) while its report waits for an answer
 const view=$('view'),renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));view.appendChild(renderer.domElement);
 const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.5,3000);
 const controls=new THREE.OrbitControls(cam,renderer.domElement);controls.enableDamping=true;controls.enabled=false;
+scene.background=new THREE.Color(0x1f4a54);   // a soft teal instead of black
 const amb=new THREE.AmbientLight(0xffffff,.65);scene.add(amb);
 const sun=new THREE.DirectionalLight(0xffffff,.7);sun.position.set(50,150,80);scene.add(sun);
 
@@ -521,7 +631,7 @@ async function loadTankText(text){              // returns true when loaded, 'ea
 $('exp').onclick=exportTank;$('imp').onclick=()=>$('file').click();
 $('file').onchange=e=>{const f=e.target.files[0];if(f)importTank(f);e.target.value='';};
 // ===== saving: several aquariums kept in the browser (IndexedDB), autosave, thumbnails =====
-const APP_VER='0.6.0',SAVE_VER=2;                // SAVE_VER goes up when the file format changes
+const APP_VER='0.7.0',SAVE_VER=2;                // SAVE_VER goes up when the file format changes
 let DB=null,SLOT=null,LASTTHUMB=null,slotBusy=false,lastSaveEnd=0,lastSaveMs=0;   // SLOT: the aquarium that is open {id,name,created}; null = nothing is autosaved
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const newId=()=>(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,10);
@@ -539,26 +649,26 @@ function snapThumb(){                           // a small picture of what the c
     const c=document.createElement('canvas');c.width=320;c.height=180;const s=renderer.domElement,r=320/180;let w=s.width,h=w/r;if(h>s.height){h=s.height;w=h*r;}
     c.getContext('2d').drawImage(s,(s.width-w)/2,(s.height-h)/2,w,h,0,0,320,180);if(FBOX)FBOX.visible=vis;return c.toDataURL('image/jpeg',.72);}catch(e){return null;}
 }
-function showSaved(ok,txt){const e=$('saveInfo');if(!e)return;e.textContent=ok?((SLOT?SLOT.name+' \u00b7 ':'')+'saved '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})):(txt||'not saved');e.style.opacity=ok?.45:1;e.style.color=ok?'':'#ff8a65';}
+function showSaved(ok,txt){const e=$('saveInfo');if(!e)return;e.textContent=ok?((SLOT?SLOT.name+' \u00b7 ':'')+'saved '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+(typeof driveStatusTag==='function'?driveStatusTag():'')):(txt||'not saved');e.style.opacity=ok?.45:1;e.style.color=ok?'':'#ff8a65';}
 async function saveCurrent(){                   // write the open aquarium to its slot (one previous copy is kept, renewed every 10 minutes)
   if(!SLOT||!DB||slotBusy||HOLD)return false;slotBusy=true;const t0=performance.now();
   try{if(document.visibilityState==='visible'){const th=snapThumb();if(th)LASTTHUMB=th;}                   // hidden tabs may not draw: keep the last picture
     const json=await serializeTank(),old=await dbGet('meta',SLOT.id);let prev=null,prevAt=old&&old.prevAt||0;
     if(old&&Date.now()-prevAt>6e5){prev=await dbGet('data',SLOT.id);if(prev!=null)prevAt=old.saved;}
-    await slotPut({id:SLOT.id,name:SLOT.name,created:SLOT.created,saved:Date.now(),day:Math.floor(CY.day||0),fish:FAUNA.filter(a=>SPECIES[a.sp].kind==='fish').length,thumb:LASTTHUMB,size:json.length,prevAt,hasPrev:prevAt>0},json,prev);
-    showSaved(true);return true;
+    await slotPut({id:SLOT.id,name:SLOT.name,created:SLOT.created,saved:Date.now(),day:Math.floor(CY.day||0),fish:FAUNA.filter(a=>SPECIES[a.sp].kind==='fish').length,thumb:LASTTHUMB,size:json.length,prevAt,hasPrev:prevAt>0,drive:SLOT.drive||null},json,prev);
+    showSaved(true);driveAfterSave();return true;
   }catch(e){showSaved(false,e&&e.name==='QuotaExceededError'?'Not saved: browser storage is full':'Not saved: '+(e&&e.message||'error'));return false;}
   finally{slotBusy=false;lastSaveMs=performance.now()-t0;lastSaveEnd=performance.now();}
 }
 async function saveBeforeLeave(){while(slotBusy)await new Promise(r=>setTimeout(r,50));if(SLOT)await saveCurrent();}
 async function slotNewCurrent(name){            // the tank that was just created becomes a new slot
   if(!DB){showSaved(false,'Browser saving is not available: use Export');return;}
-  SLOT={id:newId(),name:(name||'').trim().slice(0,40)||'My aquarium',created:Date.now()};await saveCurrent();
+  SLOT={id:newId(),name:(name||'').trim().slice(0,40)||'My aquarium',created:Date.now()};if(driveOn()&&driveConnected()&&driveAuto())SLOT.drive={tank:null,meta:null,at:0};await saveCurrent();
 }
 async function slotOpen(id){
   await saveBeforeLeave();const m=await dbGet('meta',id),txt=await dbGet('data',id);if(!m||txt==null){msg('That aquarium could not be read');return;}
   const keep=SLOT;SLOT=null;const ok=await loadTankText(txt);
-  if(ok===true){SLOT={id:m.id,name:m.name,created:m.created};$('start').hidden=true;slotsClose();showSaved(true);await offlineOffer(m.saved);}
+  if(ok===true){SLOT={id:m.id,name:m.name,created:m.created,drive:m.drive||null};$('start').hidden=true;slotsClose();showSaved(true);await offlineOffer(m.saved);}
   else if(ok==='early')SLOT=keep;
   else msg('Could not open it fully. Your saved copy is untouched.');
 }
@@ -569,7 +679,7 @@ async function importTank(file){                // a file becomes a new aquarium
 }
 async function slotCopy(id,backup){
   const m=await dbGet('meta',id),txt=await dbGet('data',backup?id+'~':id);if(!m||txt==null)return;
-  await slotPut({...m,id:newId(),name:m.name+(backup?' (backup)':' (copy)'),created:Date.now(),saved:backup?(m.prevAt||m.saved):Date.now(),prevAt:0,hasPrev:false},txt,null);
+  await slotPut({...m,id:newId(),name:m.name+(backup?' (backup)':' (copy)'),created:Date.now(),saved:backup?(m.prevAt||m.saved):Date.now(),prevAt:0,hasPrev:false,drive:null},txt,null);
 }
 // ---- the list of aquariums
 (function(){
@@ -604,11 +714,18 @@ async function slotCopy(id,backup){
   $('slotList').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id,a=b.dataset.a;b.disabled=true;
     try{
       if(a==='open')await slotOpen(id);
-      else if(a==='ren'){const m=await dbGet('meta',id),n=prompt('Name of this aquarium',m.name);if(n&&n.trim()){m.name=n.trim().slice(0,40);const t=DB.transaction('meta','readwrite');t.objectStore('meta').put(m);await tdone(t);if(SLOT&&SLOT.id===id)SLOT.name=m.name;}}
+      else if(a==='ren'){const m=await dbGet('meta',id),n=prompt('Name of this aquarium',m.name);if(n&&n.trim()){m.name=n.trim().slice(0,40);const t=DB.transaction('meta','readwrite');t.objectStore('meta').put(m);await tdone(t);if(SLOT&&SLOT.id===id)SLOT.name=m.name;if(m.drive&&driveOn())driveSyncById(id);}}
       else if(a==='dup')await slotCopy(id,false);
       else if(a==='bak')await slotCopy(id,true);
       else if(a==='exp'){const m=await dbGet('meta',id),txt=await dbGet('data',id);if(txt!=null)dlText((m.name.replace(/[^\w\- ]+/g,'').trim()||'aquarium')+'.json',txt);}
-      else if(a==='del'){const m=await dbGet('meta',id);if(confirm('Delete "'+m.name+'"? This cannot be undone.')){await slotDel(id);if(SLOT&&SLOT.id===id){SLOT=null;showSaved(false,'The open aquarium was deleted: it is no longer autosaved');}}}
+      else if(a==='up'||a==='sync'){await driveToken(true);await metaPatch(id,x=>{if(!x.drive)x.drive={tank:null,meta:null,at:0};});if(SLOT&&SLOT.id===id&&!SLOT.drive)SLOT.drive={tank:null,meta:null,at:0};
+        await driveSyncById(id,{interactive:true});if(DRIVE.err)msg(DRIVE.err);else{msg('Saved to Google Drive');await driveRefresh().catch(()=>{});}}
+      else if(a==='getd'){await driveGetVersion(id);msg('Loaded the version from Google Drive');}
+      else if(a==='unsync'){const m=await dbGet('meta',id);if(m&&m.drive&&confirm('Remove \u201c'+m.name+'\u201d from your Google Drive? The copy on this device stays.')){await driveToken(true);
+        const r=DRIVE.remote&&DRIVE.remote[id];const ids=[m.drive.tank,m.drive.meta,r&&r.tankId,r&&r.metaId].filter((v,i,a)=>v&&a.indexOf(v)===i);
+        for(const f of ids){try{await driveFetch('https://www.googleapis.com/drive/v3/files/'+f,{method:'DELETE'});}catch(e){if(e.status!==404)throw e;}}
+        await metaPatch(id,x=>{x.drive=null;});if(SLOT&&SLOT.id===id)SLOT.drive=null;if(DRIVE.remote)delete DRIVE.remote[id];showSaved(true);}}
+      else if(a==='del'){const m=await dbGet('meta',id);if(confirm('Delete "'+m.name+'" from this device? This cannot be undone.'+(m.drive?' Its copy on Google Drive is kept.':''))){await slotDel(id);if(SLOT&&SLOT.id===id){SLOT=null;showSaved(false,'The open aquarium was deleted: it is no longer autosaved');}}}
     }catch(err){msg('That did not work: '+(err&&err.message||'error'));}
     slotsRender();};
 })();
@@ -616,12 +733,146 @@ async function slotsRender(){
   if(!DB){$('slotList').innerHTML='<p>Saving in the browser is not available here. Use Export and Import in the settings (wheel) to keep your tanks.</p>';return;}
   const L=(await dbAll('meta')).sort((a,b)=>b.saved-a.saved),box=$('slotList');box.innerHTML=L.length?'':'<p style="color:var(--mut)">No saved aquariums yet. Create one with \u201cNew aquarium\u201d.</p>';
   for(const m of L){const d=document.createElement('div');d.className='sl';
-    d.innerHTML='<img alt="" src="'+(m.thumb||'data:image/gif;base64,R0lGODlhAQABAAAAACw=')+'"><div><div class="nm">'+esc(m.name)+(SLOT&&SLOT.id===m.id?' <small>(open now)</small>':'')+'</div><small>Day '+(m.day||0)+' \u00b7 '+(m.fish||0)+' fish \u00b7 saved '+new Date(m.saved).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+' \u00b7 '+((m.size||0)/1048576).toFixed(1)+' MB</small><div class="bt">'
-      +['open:Open','ren:Rename','dup:Duplicate','exp:Export'].concat(m.hasPrev?['bak:Restore backup']:[],['del:Delete']).map(s=>'<button data-a="'+s.split(':')[0]+'" data-id="'+m.id+'">'+s.split(':')[1]+'</button>').join('')+'</div></div>';
+    let tag='',newer=false;
+    if(driveOn()&&m.drive){const r=DRIVE.remote&&DRIVE.remote[m.id];newer=!!(r&&r.meta.saved>(m.drive.at||0)+1000)||!!DRIVE.conflict[m.id];
+      tag=newer?' \u00b7 <b class="dnew">newer copy on Drive</b>':' \u00b7 on Drive'+(m.drive.at?' ('+new Date(m.drive.at).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})+')':'');}
+    const bt=['open:Open','ren:Rename','dup:Duplicate','exp:Export'].concat(m.hasPrev?['bak:Restore backup']:[]);
+    if(driveOn()){if(m.drive){if(newer)bt.unshift('getd:Get Drive version');bt.push('sync:Sync now','unsync:Remove from Drive');}else bt.push('up:Save to Drive');}
+    bt.push('del:Delete');
+    d.innerHTML='<img alt="" src="'+(m.thumb||'data:image/gif;base64,R0lGODlhAQABAAAAACw=')+'"><div><div class="nm">'+esc(m.name)+(SLOT&&SLOT.id===m.id?' <small>(open now)</small>':'')+'</div><small>Day '+(m.day||0)+' \u00b7 '+(m.fish||0)+' fish \u00b7 saved '+new Date(m.saved).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+' \u00b7 '+((m.size||0)/1048576).toFixed(1)+' MB'+tag+'</small><div class="bt">'
+      +bt.map(s=>'<button data-a="'+s.split(':')[0]+'" data-id="'+m.id+'">'+s.split(':')[1]+'</button>').join('')+'</div></div>';
     box.appendChild(d);}
+  driveRender();
 }
-function slotsOpen(){$('slotsWin').hidden=false;slotsRender();}
+function slotsOpen(){$('slotsWin').hidden=false;slotsRender();if(driveOn()&&DRIVE.tok&&Date.now()<DRIVE.exp-60000&&Date.now()-DRIVE.fresh>30000)driveRefresh().then(slotsRender).catch(()=>{});}
 function slotsClose(){$('slotsWin').hidden=true;}
+// ===== Google Drive saving (optional): a cloud copy of chosen tanks in a hidden app folder that only this game can see =====
+// To switch it on: make a free OAuth client ID in the Google Cloud console (type "Web application", with this game's web address as an authorised origin),
+// enable the Google Drive API, and paste the ID below. Without an ID the Drive buttons are simply not shown.
+const GDRIVE_CLIENT_ID=window.GDRIVE_CLIENT_ID||(()=>{try{return localStorage.getItem('aqGid')||'';}catch(e){return '';}})()||'';   // a pasted ID (below) is kept in this browser; for the finished game put the ID between the last two quotes
+const DRIVE={tok:null,exp:0,client:null,gis:null,pending:null,busy:false,again:null,last:0,err:'',remote:null,metaCache:{},conflict:{},fresh:0};
+const driveOn=()=>!!GDRIVE_CLIENT_ID;
+const driveSeen=()=>{try{return localStorage.getItem('aqDrive')==='1';}catch(e){return false;}};
+function driveLoadGis(){return DRIVE.gis||(DRIVE.gis=new Promise((res,rej)=>{
+  if(window.google&&google.accounts&&google.accounts.oauth2)return res();
+  const s=document.createElement('script');s.src='https://accounts.google.com/gsi/client';s.onload=()=>res();s.onerror=()=>{DRIVE.gis=null;rej(new Error('Could not reach Google (are you online?)'));};document.head.appendChild(s);}));}
+async function driveToken(interactive){           // a short-lived access token; a visible Google window only appears when the person pressed a button
+  if(DRIVE.tok&&Date.now()<DRIVE.exp-60000)return DRIVE.tok;
+  await driveLoadGis();
+  return new Promise((res,rej)=>{
+    if(!DRIVE.client)DRIVE.client=google.accounts.oauth2.initTokenClient({client_id:GDRIVE_CLIENT_ID,scope:'https://www.googleapis.com/auth/drive.appdata openid email profile',
+      callback:r=>{const p=DRIVE.pending;DRIVE.pending=null;if(!p)return;if(r&&r.access_token){DRIVE.tok=r.access_token;DRIVE.exp=Date.now()+(+r.expires_in||3600)*1000;try{localStorage.setItem('aqDrive','1');}catch(e){}p.res(DRIVE.tok);driveProfile();}else p.rej(new Error('Google sign-in was not completed'));},
+      error_callback:e=>{const p=DRIVE.pending;DRIVE.pending=null;if(p)p.rej(new Error(e&&e.type==='popup_closed'?'Google sign-in was closed':'Google sign-in is not available right now'));}});
+    DRIVE.pending={res,rej};setTimeout(()=>{if(DRIVE.pending&&DRIVE.pending.res===res){DRIVE.pending=null;rej(new Error('Google sign-in timed out'));}},90000);
+    DRIVE.client.requestAccessToken({prompt:interactive&&!driveSeen()?'consent':''});
+  });
+}
+const driveUser=()=>{try{return JSON.parse(localStorage.getItem('aqDriveUser'))||null;}catch(e){return null;}};
+const driveAuto=()=>{try{return localStorage.getItem('aqDriveAuto')!=='0';}catch(e){return true;}};
+const driveConnected=()=>!!(DRIVE.tok&&Date.now()<DRIVE.exp-60000);
+async function driveProfile(){try{const r=await fetch('https://www.googleapis.com/oauth2/v3/userinfo',{headers:{Authorization:'Bearer '+DRIVE.tok}});if(r.ok){const j=await r.json();localStorage.setItem('aqDriveUser',JSON.stringify({name:j.given_name||j.name||'',email:j.email||''}));}}catch(e){}driveUi();}
+function driveUi(){                               // the Log in button in the top bar
+  const b=$('bLogin');if(!b)return;const u=driveUser(),on=driveConnected();
+  b.textContent=on||driveSeen()?(u&&u.name?u.name:'Signed in'):'Log in';b.classList.toggle('on',on);
+  b.title=on?'Signed in with Google. Open My aquariums':driveSeen()?'Tap to sign in again':'Log in with Google to keep your tanks in your own Google Drive';
+  b.style.opacity=on||!driveSeen()?'':'.8';
+}
+async function driveConnect(){                     // the Log in button: sign in, look at Drive, then open the list of tanks
+  try{await driveToken(true);DRIVE.err='';await driveRefresh();}catch(e){DRIVE.err=e.message||'Sign-in did not work';}
+  driveUi();slotsOpen();
+}
+async function driveFetch(url,opt,again){
+  const tok=await driveToken(false),r=await fetch(url,{...(opt||{}),headers:{...((opt&&opt.headers)||{}),Authorization:'Bearer '+tok}});
+  if(r.status===401&&!again){DRIVE.tok=null;return driveFetch(url,opt,1);}
+  if(!r.ok){const e=new Error(r.status===403?'Google Drive refused (is the Drive API switched on?)':r.status===404?'Not found on Google Drive':r.status===429?'Google Drive is busy, try again soon':'Google Drive error '+r.status);e.status=r.status;throw e;}
+  return r;
+}
+async function driveUpload(name,text,fileId,mime){  // resumable upload: also fine for tanks of several MB
+  const make=async id=>{
+    const r=await driveFetch('https://www.googleapis.com/upload/drive/v3/files'+(id?'/'+id:'')+'?uploadType=resumable&fields=id',{method:id?'PATCH':'POST',headers:{'Content-Type':'application/json; charset=UTF-8','X-Upload-Content-Type':mime},body:JSON.stringify(id?{}:{name,parents:['appDataFolder']})});
+    const loc=r.headers.get('Location');if(!loc)throw new Error('Google Drive did not accept the upload');
+    const u=await fetch(loc,{method:'PUT',headers:{'Content-Type':mime},body:text});if(!u.ok){const e=new Error('Upload failed ('+u.status+')');e.status=u.status;throw e;}return u.json();
+  };
+  try{return await make(fileId);}catch(e){if(fileId&&e.status===404)return make(null);throw e;}
+}
+const driveGet=async(id,json)=>{const r=await driveFetch('https://www.googleapis.com/drive/v3/files/'+id+'?alt=media');return json?r.json():r.text();};
+async function driveList(){let out=[],pt='';do{const r=await driveFetch('https://www.googleapis.com/drive/v3/files?spaces=appDataFolder&pageSize=200&fields=nextPageToken,files(id,name,modifiedTime)'+(pt?'&pageToken='+pt:''));const j=await r.json();out=out.concat(j.files||[]);pt=j.nextPageToken||'';}while(pt);return out;}
+async function driveRefresh(){                    // which tanks are on Drive, with their small info files
+  const files=await driveList(),by={};
+  for(const f of files){const m=/^aq-(.+)\.(meta|tank)\.json$/.exec(f.name);if(m){(by[m[1]]=by[m[1]]||{})[m[2]]=f;}}
+  const rem={};
+  await Promise.all(Object.entries(by).map(async([id,p])=>{if(!p.meta||!p.tank)return;
+    let c=DRIVE.metaCache[p.meta.id];if(!c||c.mt!==p.meta.modifiedTime){try{c={mt:p.meta.modifiedTime,obj:await driveGet(p.meta.id,true)};DRIVE.metaCache[p.meta.id]=c;}catch(e){return;}}
+    rem[id]={meta:c.obj,metaId:p.meta.id,tankId:p.tank.id};}));
+  DRIVE.remote=rem;DRIVE.fresh=Date.now();return rem;
+}
+function metaPatch(id,fn){return new Promise((res,rej)=>{const t=DB.transaction('meta','readwrite'),s=t.objectStore('meta'),g=s.get(id);g.onsuccess=()=>{const m=g.result;if(m){fn(m);s.put(m);}};t.oncomplete=()=>res();t.onerror=t.onabort=()=>rej(t.error);});}
+async function driveSyncById(id,opt){             // send the local copy of one tank to Drive (never over a newer copy made on another device)
+  opt=opt||{};if(!driveOn())return false;
+  if(DRIVE.busy){DRIVE.again=id;return false;}
+  DRIVE.busy=true;DRIVE.err='';showSaved(true);
+  try{
+    await driveToken(!!opt.interactive);
+    const m=await dbGet('meta',id),txt=await dbGet('data',id);if(!m||txt==null)return false;
+    if(m.drive&&m.drive.meta){let rm=null;try{rm=await driveGet(m.drive.meta,true);}catch(e){if(e.status!==404)throw e;}
+      if(rm&&rm.saved>(m.drive.at||0)+1000&&!opt.overwrite){DRIVE.conflict[id]=rm.saved;DRIVE.err='A newer copy is on Drive: open My aquariums';return false;}}
+    const now=Date.now(),info={id,name:m.name,created:m.created,saved:now,day:m.day,fish:m.fish,thumb:m.thumb,size:m.size};
+    const t=await driveUpload('aq-'+id+'.tank.json',txt,m.drive&&m.drive.tank,'application/json');
+    const i=await driveUpload('aq-'+id+'.meta.json',JSON.stringify(info),m.drive&&m.drive.meta,'application/json');
+    const link={tank:t.id,meta:i.id,at:now};await metaPatch(id,x=>{x.drive=link;});if(SLOT&&SLOT.id===id)SLOT.drive=link;
+    delete DRIVE.conflict[id];DRIVE.last=Date.now();DRIVE.remote=null;return true;
+  }catch(e){DRIVE.err=(e&&e.message)||'Drive did not work';return false;}
+  finally{DRIVE.busy=false;showSaved(true);const n=DRIVE.again;DRIVE.again=null;if(n&&n!==id)driveSyncById(n);if($('slotsWin')&&!$('slotsWin').hidden)slotsRender();}
+}
+function driveAfterSave(){if(driveOn()&&SLOT&&SLOT.drive&&Date.now()-DRIVE.last>150000&&!DRIVE.conflict[SLOT.id])driveSyncById(SLOT.id);}   // about every 2.5 minutes while you play
+async function driveGetVersion(id){                // replace the local copy with the one on Drive
+  const rem=(DRIVE.remote&&DRIVE.remote[id])||(await driveRefresh())[id];if(!rem)throw new Error('That tank is no longer on Drive');
+  const txt=await driveGet(rem.tankId,false),m=rem.meta,wasOpen=SLOT&&SLOT.id===id;if(wasOpen)SLOT=null;
+  await slotPut({id,name:m.name,created:m.created,saved:m.saved,day:m.day,fish:m.fish,thumb:m.thumb,size:m.size||txt.length,prevAt:0,hasPrev:false,drive:{tank:rem.tankId,meta:rem.metaId,at:m.saved}},txt,null);
+  delete DRIVE.conflict[id];if(wasOpen||id===DRIVE.reopen)await slotOpen(id);
+}
+function driveStatusTag(){if(!driveOn()||!SLOT||!SLOT.drive)return '';return DRIVE.busy?' \u00b7 Drive: syncing\u2026':DRIVE.err?' \u00b7 Drive: '+DRIVE.err:DRIVE.last?' \u00b7 on Drive':' \u00b7 Drive linked';}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden'&&driveOn()&&SLOT&&SLOT.drive&&!DRIVE.conflict[SLOT.id])saveCurrent().then(()=>driveSyncById(SLOT&&SLOT.id));});
+async function driveRender(){                      // the Google Drive part of the "My aquariums" window
+  const win=$('slotsWin');if(!win)return;
+  let row=$('driveRow');if(!row){row=document.createElement('div');row.id='driveRow';$('slotList').before(row);const dl=document.createElement('div');dl.id='driveList';$('slotList').after(dl);}
+  if(!driveOn()){row.innerHTML='<div class="dr"><b>Google Drive</b> <small>not set up yet: this game needs a Google client ID</small><span class="sp"></span><input id="gid" type="text" placeholder="Paste client ID here" style="width:190px"><button data-d="setid">Use this ID</button></div>'+(DRIVE.err?'<small class="derr">'+esc(DRIVE.err)+'</small>':'');$('driveList').innerHTML='';return;}
+  const connected=DRIVE.tok&&Date.now()<DRIVE.exp-60000;
+  row.innerHTML='<div class="dr"><b>Google Drive</b> <small>'+(connected?'signed in'+(driveUser()&&driveUser().email?' as '+esc(driveUser().email):''):driveSeen()?'sign in again to sync':'optional: keep a copy of chosen tanks in your own Drive')+'</small><span class="sp"></span>'
+    +(connected?'<button data-d="refresh">Refresh</button><button data-d="off">Log out</button>':'<button data-d="on" class="go">'+(driveSeen()?'Log in again':'Log in with Google')+'</button>')+'</div>'
+    +(connected?'<div class="dr2"><label><input type="checkbox" id="dAuto"'+(driveAuto()?' checked':'')+'> Save new tanks to my Drive automatically</label><button data-d="all">Save all tanks to Drive</button></div>':'')+(DRIVE.err?'<small class="derr">'+esc(DRIVE.err)+'</small>':'');
+  const dl=$('driveList'),here=new Set((await dbAll('meta')).map(m=>m.id));
+  if(!connected||!DRIVE.remote){dl.innerHTML='';return;}
+  const only=Object.entries(DRIVE.remote).filter(([id])=>!here.has(id)).sort((a,b)=>b[1].meta.saved-a[1].meta.saved);
+  dl.innerHTML=only.length?'<h3>On your Google Drive, not on this device</h3>':'';
+  for(const [id,r] of only){const m=r.meta,d=document.createElement('div');d.className='sl';
+    d.innerHTML='<img alt="" src="'+(m.thumb||'data:image/gif;base64,R0lGODlhAQABAAAAACw=')+'"><div><div class="nm">'+esc(m.name)+'</div><small>Day '+(m.day||0)+' \u00b7 '+(m.fish||0)+' fish \u00b7 saved '+new Date(m.saved).toLocaleString([],{dateStyle:'medium',timeStyle:'short'})+'</small><div class="bt"><button data-d="get" data-id="'+id+'">Download to this device</button><button data-d="rm" data-id="'+id+'">Delete from Drive</button></div></div>';dl.appendChild(d);}
+}
+document.addEventListener('click',async e=>{      // buttons of the Drive part
+  const b=e.target.closest&&e.target.closest('#driveRow button,#driveList button');if(!b)return;const a=b.dataset.d,id=b.dataset.id;b.disabled=true;
+  try{
+    if(a==='setid'){const v=($('gid').value||'').trim();if(!/^[\w.-]+\.apps\.googleusercontent\.com$/.test(v)){DRIVE.err='That does not look like a Google client ID (it ends in .apps.googleusercontent.com)';}else{try{localStorage.setItem('aqGid',v);}catch(x){}location.reload();return;}}
+    else if(a==='on'){await driveToken(true);DRIVE.err='';await driveRefresh();}
+    else if(a==='all'){const L=await dbAll('meta');for(const m of L){if(!m.drive)await metaPatch(m.id,x=>{x.drive={tank:null,meta:null,at:0};});if(SLOT&&SLOT.id===m.id&&!SLOT.drive)SLOT.drive={tank:null,meta:null,at:0};}
+      for(const m of L)await driveSyncById(m.id);await driveRefresh().catch(()=>{});if(!DRIVE.err)msg('All tanks are on Google Drive');}
+    else if(a==='off'){try{google.accounts.oauth2.revoke(DRIVE.tok,()=>{});}catch(x){}DRIVE.tok=null;DRIVE.remote=null;DRIVE.err='';try{localStorage.removeItem('aqDrive');localStorage.removeItem('aqDriveUser');}catch(x){}}
+    else if(a==='refresh'){await driveRefresh();}
+    else if(a==='get'){DRIVE.reopen=null;await driveGetVersion(id);msg('Downloaded to this device');}
+    else if(a==='rm'){const r=DRIVE.remote&&DRIVE.remote[id];if(r&&confirm('Delete \u201c'+r.meta.name+'\u201d from your Google Drive? This cannot be undone.')){await driveFetch('https://www.googleapis.com/drive/v3/files/'+r.tankId,{method:'DELETE'});await driveFetch('https://www.googleapis.com/drive/v3/files/'+r.metaId,{method:'DELETE'});delete DRIVE.remote[id];}}
+  }catch(err){DRIVE.err=err.message||'Google Drive did not work';}
+  driveUi();slotsRender();
+});
+document.addEventListener('change',e=>{if(e.target&&e.target.id==='dAuto'){try{localStorage.setItem('aqDriveAuto',e.target.checked?'1':'0');}catch(x){}}});
+
+(function(){                                        // the Log in button, on the right of the top bar
+  const b=document.createElement('button');b.id='bLogin';b.textContent='Log in';
+  b.onclick=()=>{if(!driveOn()){slotsOpen();return;}if(driveConnected()){slotsOpen();return;}b.disabled=true;driveConnect().finally(()=>{b.disabled=false;driveUi();});};
+  $('top').appendChild(b);driveUi();setInterval(driveUi,20000);
+  if(driveOn()&&driveSeen()){                       // a returning player: sign in again quietly. The browser only allows this after a tap, so the first tap anywhere does it
+    const quiet=()=>{if(!driveConnected())driveToken(false).then(()=>{DRIVE.err='';driveUi();if(!$('slotsWin').hidden)driveRefresh().then(slotsRender).catch(()=>{});}).catch(()=>{});};
+    setTimeout(quiet,1500);addEventListener('pointerdown',quiet,{once:true,capture:true});}
+})();
+
 // ---- autosave and start-up
 setInterval(()=>{if(SLOT&&!slotBusy&&document.visibilityState==='visible'&&performance.now()-lastSaveEnd>Math.max(60000,lastSaveMs*40))saveCurrent();},5000);   // about every minute; less often if a save takes long (big tanks)
 document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')saveCurrent();});
@@ -1078,7 +1329,7 @@ function fuState(u){                                        // short status line
 }
 function fuList(){
   const w=$('fltWin');if(!w||w.hidden)return;const b=$('fltBody');b.innerHTML='';
-  if(!FU.length)b.innerHTML='<p>No filter yet. Pick HOB, Canister or Internal in the Filter bar and click on the tank.</p>';
+  if(!FU.length)b.innerHTML='<p>No filter yet. Open the Place tab, pick a type and tap the tank.</p>';
   for(const u of FU){
     const T=FT[u.t],r=document.createElement('div');r.className='fr';
     r.innerHTML='<b>'+T.name+' #'+u.id+(u.t==='can'?' ('+(u.o==='bar'?'spray bar':'lily pipe')+')':u.t==='int'&&u.o==='bar'?' (spray bar)':'')+'</b><div><input type="range" min="'+Math.min(T.q[0],u.q)+'" max="'+Math.max(T.q[1],u.q)+'" step="50" value="'+u.q+'"><span>'+u.q+' L/h</span></div><div><label><input type="checkbox" '+(u.on?'checked':'')+'> running</label><button class="ed">Edit\u2026</button>'+(u.t==='leg'?'':'<button class="mv">Move</button>')+'<button class="rm">Remove</button></div><p class="st"></p>';
@@ -1202,34 +1453,120 @@ function plantFlow(run){
 }
 // tabs: Substrate / Hardscape / Plants / Water / Fish, with Orbit, Build, Erase and Brush always at hand
 let curTab='sub';
+// ===== the screen: top bar (menu, time, clock, Water, Inhabitants, Info), a Build drawer at the side, and a dock at the bottom with Build / Maintenance / Equipment =====
+// Build: Substrate, Hardscape, Plants, Animals and the building tools. Maintenance: feeding, dosing, water changes, cleaning, pruning.
+// Equipment: filters, lamp, heater and air. Debug (menu): the test tools. The pickers for plants and animals are plain lists for now; they sit in their own containers so pictures can come later.
 function tabMode(k){
   if(k==='sub'){mode='paint';if(mat>2)mat=1;}
   else if(k==='hard')mode='hard';
   else if(k==='plants'){mode='paint';mat=5;}
-  else if(k==='water')mode='flow';
   else mode='orbit';
 }
+function uiCat(k){                                           // a category of the Build drawer
+  UI.cat=k;curTab=k;if(UI.el&&UI.el.bd)UI.el.bd.dataset.cat=k;
+  for(const [n,e] of Object.entries(UI.panels))e.style.display=n===k?'':'none';
+  [...UI.el.bdCat.children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  tabMode(k);$('efil').value=k==='sub'?'soil':'obj';{const bp=$('bPlace');if(bp){bp.textContent=k==='sub'?'Paint':'Place';bp.disabled=k==='fauna';}}sync();cyDraw();resize();
+}
+function uiEq(k){if(k==='water'&&typeof fuList==='function')setTimeout(fuList,0);                                            // a part of the Equipment panel
+  UI.eq=k;curTab=k==='heat'?'water':k;
+  for(const [n,e] of Object.entries(UI.eqp))e.style.display=n===k?'':'none';
+  [...UI.el.eqTabs.children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));
+  mode='orbit';sync();resize();                              // opening a panel never arms a placement tool by itself
+}
+function uiOpen(w){                                          // 'build' | 'maint' | 'equip': pressing the open one closes it again
+  UI.open=UI.open===w?null:w;const o=UI.open,E=UI.el;
+  E.bd.style.display=o==='build'?'flex':'none';E.pMaint.style.display=o==='maint'?'':'none';E.pEq.style.display=o==='equip'?'':'none';
+  [...E.dock.children].forEach(b=>b.classList.toggle('on',b.dataset.k===o));
+  if(o==='build')uiCat(UI.cat);
+  else{mode='orbit';curTab=o==='maint'?'maint':curTab;if(o==='equip')uiEq(UI.eq);else{sync();resize();}}
+  cyDraw();
+}
 function tabsInit(){
-  const mk=id=>{const d=document.createElement('div');d.className='bar';d.id=id;return d;};
-  const tabs=mk('tabs'),pSub=mk('pSub'),pPl=mk('pPl'),pFish=mk('pFish'),pCyc=mk('pCyc'),pLight=mk('pLight'),tools=mk('tools');
-  const old=$('bOrbit').parentElement,panels={sub:pSub,hard:$('hard'),plants:pPl,water:$('water'),fauna:pFish,maint:pCyc,light:pLight};
-  document.querySelectorAll('#mats [data-t]').forEach(b=>{if(b.dataset.t==='5')b.style.display='none';else pSub.appendChild(b);});
-  subChips().forEach(b=>pSub.appendChild(b));pSub.append($('bSmooth'),mkFlat(),mkRough(),...mkStr());pPl.append($('sp'),$('pcol'),mkMature(),...mkFert());pLight.append(...mkLight());pFish.append(...mkFaunaUI(),mkFeed());$('water').append($('air'),...mkHeater());
-  $('bPaint').textContent='Build';$('clr').textContent='Clear all';$('bPaint').onclick=()=>{tabMode(curTab);sync();};
-  tools.append($('bOrbit'),$('bPaint'),mkMove(),mkInfo(),mkPrune(),$('bErase'),$('efil'),$('brush').previousElementSibling,$('brush'),$('clr'));
+  const mk=(id,cls)=>{const d=document.createElement('div');d.className=cls===undefined?'bar':cls;d.id=id;return d;};
+  const pSub=mk('pSub'),pPl=mk('pPl'),pFish=mk('pFish'),pLight=mk('pLight'),pHeat=mk('pHeat'),pMaint=mk('pMaint'),pEq=mk('pEq',''),eqTabs=mk('eqTabs'),bd=mk('bd',''),dock=mk('dock');
+  const old=$('bOrbit').parentElement,hard=$('hard'),water=$('water'),brushEl=$('brush');
+  const lab=t=>{const l=document.createElement('label');l.textContent=t;return l;};
+  const grp=(t,els)=>{const d=document.createElement('div');d.className='grp';d.appendChild(lab(t));els.forEach(e=>d.appendChild(e));return d;};
+  const btn=(t,k,fn,tip)=>{const b=document.createElement('button');b.textContent=t;b.dataset.k=k;b.onclick=fn;if(tip)b.title=tip;return b;};
+  // --- the panels keep their old contents
+  const soilBtns=[...document.querySelectorAll('#mats [data-t]')].filter(b=>{if(b.dataset.t==='5'){b.style.display='none';return false;}return true;});
+  subChips().forEach(b=>pSub.appendChild(b));soilBtns.forEach(b=>pSub.appendChild(b));      // all substrates first (soils, then sand and gravel) ...
+  pSub.append($('bSmooth'),mkFlat(),mkRough());                                          // ... and the shaping tools on the same line
+  {const [sl,si]=mkStr(),r=document.createElement('div');r.className='row nw';r.append(sl,si);pSub.appendChild(r);}   // Strength on its own line
+  pPl.append(plantStrip(),$('sp'),$('pcol'),mkMature());                  // the plant picker: a list now, pictures later
+  pFish.append(...mkFaunaUI());                              // the animal picker: a list now, pictures later
+  pLight.append(...mkLight());
+  pHeat.append(grp('Temperature',mkHeater()),grp('Air',[$('air')]));
+  const bMove=mkMove(),bInfo=mkInfo(),bPrune=mkPrune();
+  const parked=mk('parked',null);parked.style.display='none';parked.appendChild($('bPaint'));$('app').appendChild(parked);   // the old "Build" tool is not needed any more
+  // --- Build drawer
+  bd.innerHTML='<div class="bdh"><b>Build</b><button id="bdX" title="Close the build menu">Done</button></div><div id="bdCat"></div><div id="bdBody"></div>';
+  const bdCat=bd.querySelector('#bdCat'),bdBody=bd.querySelector('#bdBody'),panels={sub:pSub,hard,plants:pPl,fauna:pFish};
+  [['sub','Substrate','\u{1F3D6}\u{FE0F}'],['hard','Hardscape','\u{1FAA8}'],['plants','Plants','\u{1F33F}'],['fauna','Animals','\u{1F420}']].forEach(([k,n,ic])=>{const b=btn(n,k,()=>uiCat(k));bdCat.appendChild(b);bdBody.appendChild(panels[k]);});
+  const tools=document.createElement('div');tools.id='bdTools';
+  const bPlace=document.createElement('button');bPlace.id='bPlace';bPlace.textContent='Paint';bPlace.title='Go back to placing with the current Build tab';bPlace.onclick=()=>{tabMode(UI.cat);sync();};
+  const bUndo=document.createElement('button');bUndo.id='bUndo';bUndo.textContent='Undo';bUndo.title='Undo the last building step';bUndo.disabled=true;
+  const bRedo=document.createElement('button');bRedo.id='bRedo';bRedo.textContent='Redo';bRedo.title='Redo';bRedo.disabled=true;
+  const rowA=document.createElement('div');rowA.className='row';rowA.append(bPlace,$('bOrbit'),bMove,$('bErase'),bUndo,bRedo);
+  const rowB=document.createElement('div');rowB.className='row nw';$('efil').title='What Erase removes';rowB.append(lab('Brush'),brushEl,$('efil'));
+  tools.append(rowA,rowB);   // the tools are on every Build tab
+  bd.appendChild(tools);bd.querySelector('#bdX').onclick=()=>uiOpen('build');bd.dataset.cat='sub';
+  // --- Maintenance panel
+  const tmp=document.createElement('div');cycInit(tmp);cycPanelInit();
+  const [pc,wc,tt,tf,vac,scr,plk]=[...tmp.children];
+  const br2=brushEl.cloneNode(true);br2.id='brush2';br2.title='Size for the scraper and the hair-algae puller';
+  const brs=[brushEl,br2];brs.forEach(a=>a.addEventListener('input',()=>brs.forEach(b=>{if(b!==a)b.value=a.value;})));   // one brush size, two sliders
+  const page=els=>{const d=document.createElement('div');d.className='bar';d.append(...els);return d;};
+  {const defs=[['feed','Feed',page([grp('Feed',[mkFeed()]),grp('Dose',mkFert())])],['water','Water',page([grp('Water change',[pc,wc,tt,tf])])],['clean','Clean',page([grp('Clean',[vac,scr,plk,lab('size'),br2]),grp('Plants',[bPrune])])]];
+  const bar=document.createElement('div');bar.className='tabs';const body=document.createElement('div');body.className='tbody';pMaint.append(bar,body);
+  const show=k=>{defs.forEach(([q,,el])=>el.style.display=q===k?'':'none');[...bar.children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));};
+  defs.forEach(([k,n,el])=>{bar.appendChild(btn(n,k,()=>show(k)));body.appendChild(el);});show('feed');}   // Maintenance: three small pages instead of one long list
+  // --- Equipment panel
+  [['water','Filters'],['place','Place'],['light','Light'],['heat','Heater & air']].forEach(([k,n])=>{eqTabs.appendChild(btn(n,k,()=>uiEq(k)));});
+  {const fw=$('fltWin');$('fltWrap').appendChild(fw);fw.hidden=false;}               // the list of filters is part of the Filters tab now, not a separate window
+  const place=$('wPlace');place.className='bar';
+  const eqBody=document.createElement('div');eqBody.className='tbody';eqBody.append(water,place,pLight,pHeat);pEq.append(eqTabs,eqBody);
+  // --- Info goes in the top bar, as a switch
+  const f=bInfo.onclick;bInfo.onclick=()=>{if(mode==='info'){mode='orbit';sync();}else f();};$('top').insertBefore(bInfo,$('msg'));
+  // --- Debug window: the old Simulation window, with Clear all moved in (behind a question)
+  const sw=$('simwin'),hd=document.createElement('div');hd.style.cssText='flex:1 1 100%';
+  hd.innerHTML='<b>Debug</b> <span style="color:var(--mut);font-size:12px">test tools: they change the tank in ways you cannot undo</span>';sw.insertBefore(hd,sw.firstChild);
+  $('clr').textContent='Clear all\u2026';$('clr').title='Remove all substrate, rocks and plants';
+  $('clr').onclick=()=>{if(!confirm('Remove all substrate, rocks and plants from the tank? This cannot be undone.'))return;g.fill(0);idle=0;dirty=true;};
+  sw.insertBefore($('clr'),$('simX'));
+  // --- Menu: Game / Tank / Developer
+  const s=$('settings'),setX=$('setX'),kids=[...s.children].filter(e=>e!==setX&&e.tagName!=='DIV');
+  const sec=(t,els)=>{const d=document.createElement('div');d.className='msec';const b=document.createElement('b');b.textContent=t;d.appendChild(b);els.forEach(e=>d.appendChild(e));return d;};
+  const dbg=document.createElement('button');dbg.id='dbgBtn';dbg.textContent='Debug\u2026';dbg.title='Test tools that change the tank in ways you cannot undo';dbg.onclick=()=>$('simBtn').click();
+  s.insertBefore(sec('Game',kids.filter(e=>e.tagName==='BUTTON')),setX);s.insertBefore(sec('Tank',kids.filter(e=>e.id==='realLbl')),setX);s.insertBefore(sec('Developer',[dbg]),setX);
+  // --- the dock, and the start state: everything folded away
+  [['build','Build','Substrate, hardscape, plants and animals'],['maint','Maintenance','Feeding, dosing, water changes, cleaning, pruning'],['equip','Equipment','Filters, light, heater and air']].forEach(([k,n,t])=>dock.appendChild(btn(n,k,()=>uiOpen(k),t)));
   old.remove();$('mats').remove();
-  const show=k=>{
-    if(k===curTab&&panels[k]){const sh=panels[k].style.display!=='none';panels[k].style.display=sh?'none':'';[...tabs.children].forEach(b=>b.classList.toggle('shut',sh&&b.dataset.k===k));resize();return;}   // second tap on the open tab folds its panel away
-    [...tabs.children].forEach(b=>b.classList.remove('shut'));curTab=k;Object.entries(panels).forEach(([n,e])=>e.style.display=n===k?'':'none');
-    [...tabs.children].forEach(b=>b.classList.toggle('on',b.dataset.k===k));
-    tabMode(k);$('efil').value=k==='sub'?'soil':'obj';sync();cyDraw();resize();
-  };
-  [['sub','Substrate'],['hard','Hardscape'],['plants','Plants'],['light','Light'],['water','Filter'],['fauna','Fauna'],['maint','Maintenance']].forEach(([k,n])=>{
-    const b=document.createElement('button');b.textContent=n;b.dataset.k=k;b.style.flex='1';b.onclick=()=>show(k);tabs.appendChild(b);
-  });
-  view.after(tabs);tabs.after(pSub,$('hard'),pPl,pLight,$('water'),pFish,pCyc,tools);cycInit(pCyc);cycPanelInit();
-  Object.entries(panels).forEach(([n,e])=>e.style.display=n==='sub'?'':'none');
-  tabs.children[0].classList.add('on');
+  [bd,pMaint,pEq].forEach(e=>e.classList.add('sheet'));
+  const side=document.createElement('div');side.id='side';side.append(dock,bd,pMaint,pEq);view.after(side);   // phone: the panels slide up above a bottom dock. Wider screens: a floating dock with the panel beside it
+  Object.assign(UI,{panels,eqp:{water,place,light:pLight,heat:pHeat},el:{bd,pMaint,pEq,dock,bdCat,eqTabs}});
+  Object.entries(panels).forEach(([n,e])=>e.style.display=n==='sub'?'':'none');Object.entries(UI.eqp).forEach(([n,e])=>e.style.display=n==='water'?'':'none');
+  bd.style.display='none';pMaint.style.display='none';pEq.style.display='none';
+  [...bdCat.children][0].classList.add('on');[...eqTabs.children][0].classList.add('on');
+  mode='orbit';
+  // ---- Undo / Redo: a short history of whole-tank snapshots (the same data as a save), taken after each building step ----
+  const UH={st:[],i:-1,busy:false,off:false,t:0,q:Promise.resolve()};
+  const uhBtns=()=>{bUndo.disabled=UH.busy||UH.i<=0;bRedo.disabled=UH.busy||UH.i>=UH.st.length-1;};
+  const uhShot=()=>{UH.q=UH.q.then(async()=>{if(UH.off)return;try{const s=await serializeTank(),k=s.replace(/"savedAt":\d+/,'');if(UH.st[UH.i]&&UH.st[UH.i].k===k)return;UH.st.length=UH.i+1;UH.st.push({s,k});if(UH.st.length>12)UH.st.shift();UH.i=UH.st.length-1;}catch(e){}uhBtns();});};
+  const uhLater=ms=>{clearTimeout(UH.t);UH.t=setTimeout(uhShot,ms||450);};
+  async function uhGo(d){
+    const j=UH.i+d;if(UH.busy||j<0||j>=UH.st.length)return;UH.busy=true;UH.off=true;uhBtns();
+    const m=mode,cp=cam.position.clone(),ct=controls.target.clone();
+    try{await UH.q;if(await loadTankText(UH.st[j].s)===true){UH.i=j;cam.position.copy(cp);controls.target.copy(ct);controls.update();mode=m;sync();msg(d<0?'Undone':'Redone');}}catch(e){}
+    UH.off=false;UH.busy=false;uhBtns();
+  }
+  bUndo.onclick=()=>uhGo(-1);bRedo.onclick=()=>uhGo(1);
+  {const _b=build;build=function(){if(!UH.off){clearTimeout(UH.t);UH.st=[];UH.i=-1;uhLater(900);uhBtns();}return _b.apply(this,arguments);};}   // a new or opened tank starts a fresh history
+  {const el=renderer.domElement;el.addEventListener('pointerdown',()=>{if(mode!=='orbit'&&!UH.st.length&&!UH.busy)uhShot();},true);el.addEventListener('pointerup',()=>{if(mode!=='orbit'&&!UH.off)uhLater();});}
+  document.addEventListener('click',e=>{if(!UH.off&&e.target.closest&&e.target.closest('#hardConfirm button,#pFish button'))uhLater();});
+
+  if(matchMedia('(max-width:760px)').matches){const bw=$('bWater');if(bw&&bw.classList.contains('on'))bw.click();}   // on a phone the water panel starts folded away, so the tank is visible
 }
 // ===== objects: every placed rock, log and plant is its own piece that can be picked up and moved =====
 let mv={obj:null,gh:null,box:null},curObj=null;
@@ -1770,6 +2107,7 @@ function cycPanelInit(){
 function cyDraw(){
   simSpeedUI();
   const sb=$('simBtn');if(sb)sb.classList.toggle('on',!!CY.on);
+  const tk=$('tClk');if(tk)tk.textContent='Day '+Math.floor(CY.day+1)+' \u00b7 '+clockStr()+(REAL?' \u00b7 real time':'')+(CY.on?'':' \u00b7 paused');
   const hb=$('bHeat');if(hb){hb.textContent='Heater: '+(CY.heat?'on':'off');hb.classList.toggle('on',!!CY.heat);const hs2=$('heatSet');if(hs2&&document.activeElement!==hs2)hs2.value=CY.set;}
   const rt=$('roomT');if(rt&&document.activeElement!==rt)rt.value=CY.room;
   const ov=$('cyc');if(!ov||!$('cBody'))return;
@@ -2724,7 +3062,7 @@ function secOpen(id){return SEC[id]===undefined?(id==='n'||id==='w'):!!SEC[id];}
     $('L').value=$('sL').value;$('W').value=$('sW').value;$('H').value=$('sH').value;$('res').value=$('sRes').value;
     tapSet(+$('sTapT').value,+$('sTapF').value,false);
     SLOT=null;FL.show=false;$('wShow').classList.remove('on');build(+$('sL').value||60,+$('sW').value||30,+$('sH').value||36,+$('sRes').value);
-    setReal($('sReal')&&$('sReal').checked);st.hidden=true;slotNewCurrent($('sName')?$('sName').value:'');
+    setReal($('sReal')&&$('sReal').checked);st.hidden=true;if(UI.open!=='build')uiOpen('build');slotNewCurrent($('sName')?$('sName').value:'');
   };
   $('sBack').onclick=()=>{st.hidden=true;};
   $('sLoad').onclick=()=>slotsOpen();
@@ -3870,6 +4208,102 @@ function faunaText0(a){
 }
 function faunaSave(){return FAUNA.map(a=>[a.sp,+a.x.toFixed(2),+a.y.toFixed(2),+a.z.toFixed(2),[+a.nv.x.toFixed(3),+a.nv.y.toFixed(3),+a.nv.z.toFixed(3)],[+a.fv.x.toFixed(3),+a.fv.y.toFixed(3),+a.fv.z.toFixed(3)],+a.born.toFixed(1),+a.size.toFixed(2),+a.health.toFixed(2),a.seed,[+a.res.toFixed(3),+a.gut.toFixed(2)]]);}
 function faunaLoad(list){if(!list||!FG)return;for(const f of list)if(SPECIES[f[0]])faunaAdd(f[0],f[1],f[2],f[3],f[4],f[5],f[6],f[7],f[8],f[9],f[10]);}
+// ---- picture cards for the animal and plant pickers. Pictures are drawn one at a time while the game is idle and kept in the browser; the dropdowns stay ----
+function iconShot(makeMesh,rot,minW){                 // renders one mesh (a voxel model) into a small transparent picture
+  let rd=null;const toDispose=[];
+  try{
+    const W=192,H=120;
+    rd=new THREE.WebGLRenderer({antialias:true,alpha:true,preserveDrawingBuffer:true});rd.setPixelRatio(1);rd.setSize(W,H,false);rd.setClearColor(0x000000,0);
+    rd.outputEncoding=renderer.outputEncoding;rd.toneMapping=renderer.toneMapping;
+    const sc=new THREE.Scene();sc.add(new THREE.AmbientLight(0xffffff,.8));const dl=new THREE.DirectionalLight(0xffffff,.8);dl.position.set(40,110,90);sc.add(dl);
+    const m=makeMesh(toDispose);if(!m)return null;
+    const pivot=new THREE.Group();pivot.add(m);pivot.rotation.set(rot[0],rot[1],0);sc.add(pivot);pivot.updateMatrixWorld(true);
+    const bb=new THREE.Box3().setFromObject(pivot),c=bb.getCenter(new THREE.Vector3()),sz=bb.getSize(new THREE.Vector3());
+    if(!isFinite(sz.x)||sz.x<=0)return null;
+    m.position.sub(c);pivot.updateMatrixWorld(true);
+    const w=Math.max(sz.x*1.18,sz.y*1.18*W/H,minW||0),h=w*H/W;
+    const cam2=new THREE.OrthographicCamera(-w/2,w/2,h/2,-h/2,-1000,1000);cam2.position.set(0,0,200);cam2.lookAt(0,0,0);
+    rd.render(sc,cam2);
+    return rd.domElement.toDataURL('image/png');
+  }catch(e){return null;}
+  finally{try{toDispose.forEach(o=>o.dispose&&o.dispose());if(rd){rd.dispose();rd.forceContextLoss&&rd.forceContextLoss();}}catch(e){}}
+}
+function faunaIcon(sp){                          // a fish or snail, from the game's own model
+  const S=SPECIES[sp];if(!S)return null;
+  return iconShot(dis=>{
+    const mat=S.kind==='fish'?faunaFishMat():new THREE.MeshLambertMaterial({vertexColors:true});dis.push(mat);
+    if(S.kind==='fish'){
+      const geo=fishGeo(sp,3);dis.push(geo,geo.userData.tail);
+      const m=new THREE.Mesh(geo,mat),t=new THREE.Mesh(geo.userData.tail,mat);t.position.set(geo.userData.tailX,0,0);m.add(t);return m;
+    }
+    const geo=voxGeo(neriteVox(shellGenes(5)),S.u);dis.push(geo);return new THREE.Mesh(geo,mat);
+  },S.kind==='fish'?[.12,-.5]:[.3,-.6]);
+}
+function plantIcon(key){                         // a full-grown plant, grown by the game's own plant code into a scratch space
+  const B=SP[key];if(!B)return null;
+  const def=COL[key]||['#5fae3a'],c=hex2n(def[0]);
+  const S={...B,c,tip:B.tip?(def[1]?hex2n(def[1]):mixN(c,0xffffff,.4)):0,rc:B.rcol?hex2n(B.rcol):0};
+  const S2=scaleSp(S,1);S2.ns=1;S2.sc=dark(c,.8);S2.cf=(u,col)=>col;
+  const sv={nx,ny,nz,vb,capt,ground,rnd:Math.random};let cells=null;
+  try{
+    nx=ny=nz=256;vb=0;ground=function(x,z,y0){return Math.floor(y0)-2;};Math.random=prng(7);capt=[];
+    if(B.f==='float'){const ax=128,az=128,by=255,lr=Math.max(.8,S2.lr/vs),n=ri(S2.nl||[1,1]),fr=(S2.fr||2)/vs;   // a little group of leaves, as the game spreads them
+      for(let i=0;i<n;i++){const a=rnd(0,6.283),d=Math.sqrt(Math.random())*fr,x=ax+.5+Math.cos(a)*d,z=az+.5+Math.sin(a)*d;blob(x,by,z,lr*rnd(.85,1.15),S2.c,.3);
+        if(S2.root){const rl=rnd(S2.root[0],S2.root[1])/vs;for(let k=1;k<rl;k++)put(x+Math.sin(k*.5)*.6,by-k,z+Math.cos(k*.4)*.6,S2.rc||S2.c);}}}
+    else GEN[B.f](S2,128,2,128);
+    cells=capt;
+  }catch(e){cells=null;}
+  finally{nx=sv.nx;ny=sv.ny;nz=sv.nz;vb=sv.vb;capt=sv.capt;ground=sv.ground;Math.random=sv.rnd;}
+  if(!cells||!cells.length)return null;
+  const seen=new Map(),col=new THREE.Color();
+  for(const q of cells){const k=q[0]+','+q[1]+','+q[2];if(!seen.has(k)){const f=.82+q[4]*.0012;col.set(q[3]);col.multiplyScalar(f);seen.set(k,[q[0],q[1],q[2],col.getHex()]);}}
+  return iconShot(dis=>{const geo=voxGeo([...seen.values()],vs);const mat=new THREE.MeshLambertMaterial({vertexColors:true});dis.push(geo,mat);return new THREE.Mesh(geo,mat);},B.f==='float'||B.f==='creep'||B.f==='moss'?[.5,-.4]:[.18,-.45],8);
+}
+// ---- background drawing: one picture per idle moment, cards on screen first, finished pictures kept in the browser ----
+const ICK=(sp,extra)=>'aqIcon:'+APP_VER+':'+sp+(extra||'');            // a new game version draws the pictures again
+const ICQ={list:[],on:false};
+function iconCached(k){try{return localStorage.getItem(k);}catch(e){return null;}}
+function iconStore(k,url){try{localStorage.setItem(k,url);}catch(e){}}
+function iconQueue(card,draw,key){               // fill one card: from the saved copy now, or by drawing it later
+  const url=iconCached(key);if(url){iconSet(card,url,card.dataset.k);return;}
+  ICQ.list.push({card,draw,key});if(!ICQ.on){ICQ.on=true;iconNext(2500);}
+}
+function iconSet(card,url,name){const im=card.querySelector('.im');im.classList.remove('ph');im.textContent='';const i=document.createElement('img');i.alt=name||'';i.src=url;im.appendChild(i);}
+function iconNext(delay){setTimeout(()=>{(window.requestIdleCallback?requestIdleCallback:(f=>setTimeout(f,300)))(iconStep,{timeout:1500});},delay);}
+function iconStep(){                             // never while you are dragging in the tank or the tab is hidden
+  if(!ICQ.list.length){ICQ.on=false;return;}
+  if(document.hidden||down){iconNext(700);return;}
+  let i=ICQ.list.findIndex(q=>q.card._vis);if(i<0)i=0;
+  const q=ICQ.list.splice(i,1)[0],url=q.draw();
+  if(url){iconStore(q.key,url);iconSet(q.card,url,q.card.dataset.k);iconNext(200);}
+  else iconNext(200);                            // one that cannot be drawn is skipped, the others go on
+}
+function iconStrip(id,title,keys,nameOf,groupOf,selectEl,drawOf,keyOf){   // a row of cards (picture + name) that drives the same dropdown
+  const strip=document.createElement('div');strip.id=id;strip.className='fstrip';strip.title=title;
+  const cards={};let lastG=null;
+  const io='IntersectionObserver' in window?new IntersectionObserver(es=>es.forEach(e=>{e.target._vis=e.isIntersecting;}),{root:strip}):null;
+  keys.forEach(k=>{
+    const g=groupOf?groupOf(k):null;
+    if(g&&g!==lastG){const t=document.createElement('div');t.className='fgrp';t.textContent=g;strip.appendChild(t);lastG=g;}
+    const d=document.createElement('div');d.className='fcard';d.dataset.k=k;d.setAttribute('role','button');d.tabIndex=0;
+    const im=document.createElement('div');im.className='im ph';const n=document.createElement('span');n.textContent=nameOf(k);d.append(im,n);
+    d.onclick=()=>{selectEl.value=k;selectEl.dispatchEvent(new Event('change'));mark();};
+    d.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();d.click();}};
+    strip.appendChild(d);cards[k]=d;if(io)io.observe(d);
+    iconQueue(d,()=>drawOf(k),keyOf(k));
+  });
+  const mark=()=>Object.entries(cards).forEach(([k,d])=>d.classList.toggle('on',k===selectEl.value));
+  selectEl.addEventListener('change',mark);mark();
+  return strip;
+}
+function faunaStrip(sel,b,c){
+  return [iconStrip('faunaStrip','Pick an animal',Object.keys(SPECIES),k=>SPECIES[k].name,null,sel,faunaIcon,k=>ICK(k)),sel,b,c];
+}
+function plantStrip(){                           // the plant cards, in the same groups as the dropdown
+  const short={'Carpet / foreground':'Carpet','Grass-like':'Grass','Stem plants':'Stems','Rhizome (attach to hardscape)':'Rhizome','Rosette / root plants':'Rosette','Moss':'Moss','Floaters':'Floaters'};
+  const gOf={},keys=[];GR.forEach(([n,ks])=>ks.filter(k=>SP[k]).sort((a,b)=>SP[a].name.localeCompare(SP[b].name)).forEach(k=>{gOf[k]=short[n]||n;keys.push(k);}));
+  return iconStrip('plantStrip','Pick a plant',keys,k=>SP[k].name.replace(/ \(floating\)| \(tall\)/,''),k=>gOf[k],$('sp'),plantIcon,k=>ICK(k,':'+vs));
+}
 function mkFaunaUI(){
   const sel=document.createElement('select');sel.id='spSel';sel.title='Which animal to place';
   [['fish','Fish'],['snail','Snails']].forEach(([kd,label])=>{const ks=Object.keys(SPECIES).filter(k=>SPECIES[k].kind===kd);if(!ks.length)return;   // grouped like the plant menu
@@ -3877,7 +4311,7 @@ function mkFaunaUI(){
   const b=document.createElement('button');b.id='bPlaceFauna';b.textContent='Place animal';b.title='Click a surface in the tank to put the animal there. Press on an animal to pick it up and move it (R turns it)';
   b.onclick=()=>{mode='fauna';sync();msg('Click a surface to place the animal: a snail sits on it, a fish appears in the water just above it (R turns it). Press on an existing animal to pick it up and move it. Right-drag turns the camera.');};
   const c=document.createElement('label');c.id='faunaCount';c.textContent='0 animals';
-  return [sel,b,c];
+  return faunaStrip(sel,b,c);
 }
 function pickFloater(rad){                    // the floater nearest to the pointer on screen (floaters are not voxels, so the voxel ray cannot find them)
   if(!floaters.length)return -1;
@@ -3925,7 +4359,7 @@ function setBubbles(){
 // UI
 const mats=$('mats');
 for(const t of [1,2,5]){const b=document.createElement('button');const c=RGB[t].map(q=>Math.round(q*255));
-  b.innerHTML=`<span class="sw" style="background:rgb(${c})"></span>${NAMES[t]}`;b.dataset.t=t;
+  b.innerHTML=`<span class="sw" style="background:rgb(${c})"></span>${NAMES[t][0].toUpperCase()+NAMES[t].slice(1)}`;b.dataset.t=t;
   b.onclick=()=>{mat=+t;subKind=0;mode='paint';sync();};mats.appendChild(b);}
 function sync(){
   controls.enabled=true;controls.mouseButtons={LEFT:mode==='orbit'?THREE.MOUSE.ROTATE:-1,MIDDLE:THREE.MOUSE.PAN,RIGHT:THREE.MOUSE.ROTATE};controls.touches={ONE:mode==='orbit'?THREE.TOUCH.ROTATE:-1,TWO:THREE.TOUCH.DOLLY_PAN};
@@ -3934,6 +4368,7 @@ function sync(){
   if(ghost)ghost.visible=mode==='hard'&&!!gpos;
   if(mode!=='hard'){const hc=$('hardConfirm');if(hc)hc.hidden=true;}
   document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',mode==='paint'&&+b.dataset.t===mat&&(mat>2||subKind===0)));document.querySelectorAll('[data-sk]').forEach(b=>b.classList.toggle('on',mode==='paint'&&+b.dataset.m===mat&&+b.dataset.sk===subKind));$('air').classList.toggle('on',air);
+  {const bp=$('bPlace');if(bp)bp.classList.toggle('on',mode!=='orbit'&&mode!=='move'&&mode!=='erase');}
 }
 const GR=[['Carpet / foreground',['tenellum','hairgrass','marsilea','monte']],['Grass-like',['vallis','sagit']],['Stem plants',['rotund','rotred','macra','ludw','limno','hornwort','wisteria']],['Rhizome (attach to hardscape)',['anubias','bucce','javafern']],['Rosette / root plants',['sword','crypt']],['Moss',['moss']],['Floaters',['frogbit','duckweed','salvinia','rrf']]];
 const grouped=GR.flat?GR.reduce((a,[,k])=>a.concat(k),[]):[],rest=Object.keys(SP).filter(k=>!grouped.includes(k));
